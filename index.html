@@ -1,0 +1,2168 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09090c">
+<title>Visão Carioca RJ — v14</title>
+<style>
+  :root {
+    --bg: #09090c;
+    --panel: #15151b;
+    --panel-2: #1d1d26;
+    --line: #2d2d38;
+    --red: #e63b48;
+    --text: #f7f7f8;
+    --muted: #a1a1ad;
+    --ok: #38c172;
+    --warn: #f0b429;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh; overscroll-behavior: none;
+  }
+  body { background: radial-gradient(ellipse at 50% -15%, #3f131b, #141015 40%, #09090c 80%); }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; user-select: none; -webkit-user-select: none; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+  .setup-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: radial-gradient(ellipse at 50% 0%, #3a1118, #0b0b0f 75%);
+    overflow-y: auto; padding: 24px 16px 40px;
+  }
+  .setup-box { max-width: 560px; margin: 0 auto; }
+  .setup-card {
+    background: #15151c; border: 1px solid #353544; border-radius: 14px;
+    padding: 16px; margin-top: 14px;
+  }
+
+  header {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(11,10,14,.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid #472026;
+    padding: 11px max(14px, calc((100% - 920px)/2));
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .logo { font-weight: 900; letter-spacing: 1px; font-size: 17px; line-height: 1.1; }
+  .logo em { font-style: normal; color: var(--red); }
+  .sub { font-size: 9px; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; }
+  .header-right { display: flex; align-items: center; gap: 6px; }
+  .status-pill {
+    font-size: 9px; font-weight: 700; padding: 5px 8px; border-radius: 999px;
+    border: 1px solid #472f34; background: #1a1215; color: #ff9da4; white-space: nowrap;
+  }
+  .avatar-btn {
+    width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--line);
+    background: var(--panel-2); color: var(--text); display: grid; place-items: center; padding: 0;
+  }
+  .avatar-btn.active { border-color: var(--red); color: #ff7b85; }
+
+  main { max-width: 920px; margin: 0 auto; padding: 16px 14px calc(96px + env(safe-area-inset-bottom)); }
+  .eyebrow { font-size: 10px; letter-spacing: 1.7px; color: #ff6e78; font-weight: 800; text-transform: uppercase; display: block; }
+  .h { font-size: 25px; margin: 5px 0; font-weight: 900; letter-spacing: -0.3px; }
+  .muted { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  .hero {
+    margin: 14px 0; padding: 18px; border-radius: 14px; border: 1px solid #6b2b34;
+    background: linear-gradient(130deg, #3a1118, #1a1218 65%, #15151b);
+  }
+  .hero h2 { margin: 5px 0 6px; font-size: 20px; }
+  .hero p { margin: 0 0 12px; color: #dccace; font-size: 12px; line-height: 1.5; }
+
+  .btn {
+    border: 0; border-radius: 9px; background: var(--red); color: #fff;
+    padding: 10px 14px; font-size: 11px; font-weight: 800; letter-spacing: 0.3px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.secondary { background: #24212a; border: 1px solid #413c48; color: var(--text); }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+  .btn.danger { background: #2f1418; border: 1px solid #6e2a33; color: #ff9da4; }
+  .btn.ok { background: #163324; border: 1px solid #2b6e4a; color: #8af0b4; }
+  .btn.warn { background: #332712; border: 1px solid #75561e; color: #ffd97d; }
+  .btn.sm { padding: 7px 10px; font-size: 10px; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+
+  .card {
+    background: linear-gradient(145deg, #1b1b23, #131319);
+    border: 1px solid var(--line); border-radius: 12px; padding: 13px;
+  }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  @media (min-width: 600px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat strong { display: block; font-size: 15px; line-height: 1.25; }
+  .stat small { color: var(--muted); font-size: 9px; letter-spacing: 0.4px; }
+
+  .section { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 9px; }
+  .section b { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+  .list { display: grid; gap: 8px; }
+
+  .faction {
+    display: flex; align-items: center; gap: 11px; text-align: left; color: var(--text);
+    width: 100%; background: #17171f; border: 1px solid var(--line); border-left: 4px solid var(--c);
+    padding: 12px; border-radius: 10px;
+  }
+  .sig {
+    width: 42px; height: 42px; flex-shrink: 0; display: grid; place-items: center;
+    border-radius: 8px; background: rgba(255,255,255,.05); color: var(--c); font-weight: 900; font-size: 11px;
+  }
+  .grow { flex: 1; min-width: 0; }
+  .faction small, .line small { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+  .tag {
+    font-size: 9px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
+    border: 1px solid #593b42; color: #ff9da4; white-space: nowrap;
+  }
+  .tag.ok { border-color: #2c6648; color: #8af0b4; }
+  .tag.warn { border-color: #6b5322; color: #f8d275; }
+  .tag.info { border-color: #2b5075; color: #8ecbff; }
+  .line { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #282832; }
+  .line:last-child { border-bottom: 0; }
+  .bar { height: 7px; background: #2b2b34; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+  .bar i { display: block; height: 100%; background: var(--c, var(--red)); transition: width .25s ease; }
+
+  .input, select.input {
+    width: 100%; background: #0e0e13; border: 1px solid #3c3c47; border-radius: 9px;
+    padding: 10px 12px; color: var(--text); margin: 5px 0 10px;
+  }
+  .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 6px 0 12px; }
+  .choice {
+    background: #121218; border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+    text-align: left; color: var(--text);
+  }
+  .choice.active { border-color: var(--red); background: #27151a; }
+  .choice b { display: block; font-size: 12px; }
+  .choice small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 8px 0 12px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { background: var(--panel); border: 1px solid var(--line); color: var(--muted); font-size: 10px; font-weight: 700; padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
+  .chip.active { background: #2b181d; border-color: var(--red); color: #fff; }
+
+  .radio-box { background: #10141c; border: 1px solid #283548; border-radius: 11px; padding: 12px; margin-top: 10px; }
+  .radio-item { font-size: 11px; color: #c7d5ea; padding: 5px 0; border-bottom: 1px solid #1e2838; }
+  .radio-item:last-child { border-bottom: 0; }
+
+  .soldier-card {
+    display: flex; align-items: flex-start; gap: 11px;
+    background: #15151d; border: 1px solid var(--line); border-radius: 12px; padding: 11px;
+  }
+  .soldier-avatar { width: 48px; height: 48px; flex-shrink: 0; border-radius: 10px; background: #0f0f15; border: 1px solid #30303f; overflow: hidden; }
+  .attr-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; }
+  .attr { background: #101016; border: 1px solid #282834; border-radius: 6px; padding: 3px 4px; text-align: center; font-size: 9px; color: var(--muted); }
+  .attr b { display: block; color: var(--text); font-size: 11px; }
+  .role-btn { font-size: 9px; font-weight: 800; padding: 4px 8px; border-radius: 6px; border: 1px solid #383848; background: #121219; color: var(--muted); }
+  .role-btn.active-soldado { border-color: #e63b48; background: #2f1419; color: #ff9da4; }
+  .role-btn.active-vapor { border-color: #38c172; background: #132c1f; color: #8af0b4; }
+  .role-btn.active-olheiro { border-color: #2fa4ff; background: #122336; color: #8ecbff; }
+
+  .weapon-card { background: #14141c; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .cond-ok { --c: #38c172; }
+  .cond-warn { --c: #f0b429; }
+  .cond-bad { --c: #e63b48; }
+
+  .battle-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(5,5,8,.92); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 12px;
+  }
+  .battle-backdrop.open { display: flex; }
+  .battle-card {
+    width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+    background: #14141c; border: 1px solid #6b2b34;
+    border-radius: 15px; padding: 15px;
+  }
+  .battle-stage {
+    position: relative; height: 118px; border-radius: 12px;
+    background: linear-gradient(180deg, #101826, #0d0d13 70%, #1b1515);
+    border: 1px solid #2c3548; overflow: hidden; margin: 10px 0;
+  }
+  .gun-side { position: absolute; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; }
+  .gun-side.left { left: 16px; }
+  .gun-side.right { right: 16px; transform: translateY(-50%) scaleX(-1); }
+  .gun-icon { font-size: 20px; line-height: 1; }
+  .gun-icon.firing { animation: recoil .18s 2 alternate; }
+  @keyframes recoil { from { transform: translateX(0); } to { transform: translateX(-5px); } }
+  .tracer { position: absolute; height: 3px; width: 42px; border-radius: 999px; opacity: 0; pointer-events: none; }
+  .tracer.fire-r { background: linear-gradient(90deg, transparent, #ffd166, #fff); left: 50px; top: 56px; animation: shootR .32s linear 1; }
+  .tracer.fire-l { background: linear-gradient(90deg, #fff, #ff5d6c, transparent); right: 50px; top: 56px; animation: shootL .32s linear 1; }
+  @keyframes shootR { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(260px); } }
+  @keyframes shootL { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(-260px); } }
+
+  .battle-units { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .unit-box { background: #101016; border: 1px solid #2a2a36; border-radius: 8px; padding: 6px 8px; font-size: 10px; }
+  .unit-box.dead { opacity: 0.4; text-decoration: line-through; }
+  .battle-log {
+    background: #0d0f15; border: 1px solid #262e3f; border-radius: 10px;
+    padding: 9px; max-height: 165px; overflow-y: auto; display: grid; gap: 5px;
+  }
+  .log-line { font-size: 11px; padding: 5px 7px; border-radius: 6px; background: #141822; color: #dbe6f7; }
+  .log-line.kill { background: #30161a; color: #ff9da4; border-left: 3px solid #e63b48; }
+  .log-line.hit { border-left: 3px solid #f0b429; }
+  .log-line.miss { border-left: 3px solid #596579; color: #a7b4c9; }
+
+  .sheet-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 25; display: none; align-items: flex-end; justify-content: center; }
+  .sheet-backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 560px; background: #16161d; border: 1px solid #3a3a48;
+    border-bottom: 0; border-radius: 16px 16px 0 0; padding: 16px 16px calc(22px + env(safe-area-inset-bottom));
+  }
+  .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: #434352; margin: 0 auto 12px; }
+
+  .tabs {
+    position: fixed; z-index: 15; bottom: 0; left: 0; right: 0;
+    background: rgba(12,12,16,.96); border-top: 1px solid #2e2e38;
+    display: flex; justify-content: center; padding: 6px 4px calc(7px + env(safe-area-inset-bottom));
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .tabs button {
+    flex: 1; max-width: 130px; background: none; border: 0; color: #92929e;
+    font-size: 9px; font-weight: 700; padding: 5px 2px; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .tabs svg { width: 19px; height: 19px; }
+  .tabs .active { color: #ff6e78; }
+
+  .toast {
+    display: none; position: fixed; bottom: calc(74px + env(safe-area-inset-bottom)); left: 50%;
+    transform: translateX(-50%); background: #f4f4f6; color: #111; padding: 10px 14px;
+    border-radius: 9px; font-size: 11px; font-weight: 700; z-index: 70; max-width: calc(100% - 32px); text-align: center;
+  }
+  .hidden { display: none !important; }
+  .empty { text-align: center; padding: 18px; color: var(--muted); font-size: 12px; }
+
+  .map-stage {
+    position: relative; background: #0b131c; border: 1px solid #2d3b4c;
+    border-radius: 13px; overflow: hidden; margin: 10px 0 12px;
+  }
+  .map-stage svg { width: 100%; height: 290px; display: block; touch-action: manipulation; }
+  .map-legend {
+    display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 10px;
+    background: rgba(11, 14, 20, 0.9); border-top: 1px solid #232d3b; font-size: 10px;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+  .legend-dot { width: 9px; height: 9px; border-radius: 2px; }
+  .region-shape { cursor: pointer; transition: opacity .15s ease, stroke-width .15s ease; }
+
+  .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin: 8px 0 12px; scrollbar-width: none; }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tab { background: var(--panel); border: 1px solid var(--line); color: var(--muted); font-size: 10px; font-weight: 800; padding: 7px 12px; border-radius: 999px; white-space: nowrap; }
+  .cat-tab.active { background: #2f151b; border-color: var(--red); color: #fff; }
+  .dilemma-banner {
+    background: linear-gradient(135deg, #2b141a, #161620); border: 1px solid #8a3540;
+    border-radius: 13px; padding: 14px; margin-bottom: 14px;
+  }
+  .contact-card { background: linear-gradient(145deg, #171b24, #121319); border: 1px solid #2b384c; border-radius: 12px; padding: 13px; }
+  .badge-pill { display: inline-block; font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #202633; color: #9fc5f8; border: 1px solid #35445e; }
+  .slot-select { background: #0f1016; color: var(--text); border: 1px solid #343445; border-radius: 7px; padding: 4px 7px; font-size: 10px; margin-top: 6px; width: 100%; }
+
+  .login-card {
+    background: linear-gradient(145deg, #191922, #111117);
+    border: 1px solid #3c2a30; border-radius: 14px; padding: 15px; margin-bottom: 12px;
+  }
+  .tutorial-step { background: #14141c; border: 1px solid #2b2b38; border-radius: 12px; padding: 13px; }
+  .tutorial-step .step-num {
+    display: inline-block; font-size: 9px; font-weight: 900; padding: 2px 8px;
+    border-radius: 999px; background: #2f151b; color: #ff8e96; border: 1px solid #6b2b34;
+    margin-bottom: 6px;
+  }
+  .pill-ok { display:inline-block; font-size:9px; font-weight:800; padding:3px 8px; border-radius:999px; background:#132c1f; color:#8af0b4; border:1px solid #2b6e4a; }
+</style>
+</head>
+<body>
+
+<div id="setupOverlay" class="setup-overlay hidden" role="dialog" aria-modal="true" aria-label="Criação de Facção">
+  <div class="setup-box">
+    <div class="eyebrow">VISÃO CARIOCA RJ • v14 • NOVO JOGO</div>
+    <h1 class="h">Racha & Facção Independente</h1>
+    <p class="muted">Você já entra como <b>Líder de Facção</b>, cria sua facção a partir de um racha e começa com <b>até 2 favelas</b>. Hierarquia completa (Soldado, Vapor, Gerente, Olheiro, Braço Direito), ações separadas (Baile, Cesta Básica, Asfaltar Rua), boca diversificada e troca de tiro interativa.</p>
+    <div id="setupForm" class="setup-card"></div>
+  </div>
+</div>
+
+<header>
+  <div>
+    <div class="logo">VISÃO <em>CARIOCA</em> RJ</div>
+    <div id="headerSub" class="sub">Roleplay • Carregando...</div>
+  </div>
+  <div class="header-right">
+    <span id="diffBadge" class="status-pill">NORMAL</span>
+    <button id="profileBtn" class="avatar-btn" data-nav="profile" aria-label="Perfil e Diplomacia"></button>
+  </div>
+</header>
+
+<main id="app" aria-live="polite"></main>
+<nav class="tabs" id="tabs" aria-label="Navegação principal"></nav>
+
+<div id="sheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheetContent"></div>
+</div>
+
+<div id="battleBackdrop" class="battle-backdrop" role="dialog" aria-modal="true">
+  <div class="battle-card" id="battleContent"></div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'vc-rj-game-v10';
+  const SAVE_SLOTS_KEY = 'vc-rj-v10-slots';
+  const AUTH_KEY = 'vc-rj-v10-auth';
+
+  const ICONS = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v10h14V10"/></svg>',
+    ops: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    map: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    troops: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    season: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>'
+  };
+
+  const FACTIONS = [
+    { id: 'CV',  name: 'Comando Vermelho',      c: '#ef3b3b', type: 'faccao' },
+    { id: 'TCP', name: 'Terceiro Comando Puro', c: '#39b54a', type: 'faccao' },
+    { id: 'MIL', name: 'Milícia (5M)',          c: '#2fa4ff', type: 'milicia' },
+    { id: 'ADA', name: 'ADA',                   c: '#f59e0b', type: 'faccao' }
+  ];
+  const FACTION_IDS = FACTIONS.map(f => f.id);
+
+  const DIFFS = {
+    FACIL:     { label: 'Fácil',     cash: 14000, vault: 34000, costMult: 0.75, wage: 90,  saleMult: 1.3 },
+    NORMAL:    { label: 'Normal',    cash: 7000,  vault: 20000, costMult: 1.0,  wage: 140, saleMult: 1.0 },
+    DIFICIL:   { label: 'Difícil',   cash: 3500,  vault: 11000, costMult: 1.3,  wage: 190, saleMult: 0.8 },
+    VIDA_REAL: { label: 'VIDA REAL', cash: 1500,  vault: 6000,  costMult: 1.65, wage: 260, saleMult: 0.65 }
+  };
+
+  const WEAPON_CATALOG = [
+    { id: 'pistola', name: 'Pistola 9mm',      tier: 1, dmg: 18, acc: 5,  cost: 1200, repairBase: 180 },
+    { id: 'doze',    name: 'Doze (Cal. 12)',   tier: 2, dmg: 28, acc: 8,  cost: 2400, repairBase: 320 },
+    { id: 'smg',     name: 'Submetralhadora',  tier: 2, dmg: 24, acc: 12, cost: 2800, repairBase: 360 },
+    { id: 'fuzil',   name: 'Fuzil 5.56',       tier: 3, dmg: 38, acc: 16, cost: 4800, repairBase: 620 },
+    { id: 'ar15',    name: 'AR-15 / AK-47',    tier: 4, dmg: 46, acc: 18, cost: 7200, repairBase: 880 },
+    { id: 'ponto50', name: 'Ponto .50',        tier: 5, dmg: 60, acc: 20, cost: 11500, repairBase: 1350 }
+  ];
+
+  const WEAPON_META = {
+    pistola: { label: 'Pistola 9mm',     icon: '🔫', svg: '<svg viewBox="0 0 36 18" width="28" height="14"><path d="M2 7h20l4 2h6v4h-5l-2 3h-4l1-3H11v4H7l1-4H2z" fill="#cbd5e1"/></svg>' },
+    doze:    { label: 'Doze Cal. 12',    icon: '💥', svg: '<svg viewBox="0 0 40 16" width="32" height="13"><rect x="1" y="6" width="34" height="3.5" rx="1" fill="#94a3b8"/><path d="M12 9.5h14v2.5H12z" fill="#7c2d12"/><path d="M1 6l9 3.5-9 2z" fill="#57534e"/></svg>' },
+    smg:     { label: 'Submetralhadora', icon: '⚡', svg: '<svg viewBox="0 0 38 18" width="30" height="14"><path d="M3 6h25v4h-4l2 5h-4l-2-5h-5v4h-3v-4H3z" fill="#e2e8f0"/></svg>' },
+    fuzil:   { label: 'Fuzil 5.56',      icon: '🎯', svg: '<svg viewBox="0 0 44 16" width="36" height="13"><rect x="2" y="6" width="38" height="3" fill="#cbd5e1"/><path d="M14 9h16l3 4h-5l-2-3h-8l1 5h-4z" fill="#475569"/></svg>' },
+    ar15:    { label: 'AK-47 / AR-15',   icon: '🔥', svg: '<svg viewBox="0 0 46 18" width="38" height="14"><path d="M1 6h36l6 2-2 2h-6l-4 5h-4l1-5H16l-2 5h-4l1-5H1z" fill="#f87171"/></svg>' },
+    ponto50: { label: 'Ponto .50',       icon: '💣', svg: '<svg viewBox="0 0 48 16" width="40" height="13"><rect x="0" y="6.5" width="44" height="3" fill="#fbbf24"/><path d="M12 9.5h22v3.5H12zM6 9.5l-4 5h5l3-5z" fill="#78350f"/></svg>' }
+  };
+
+  const DRUG_TYPES = {
+    po:       { id: 'po',       name: 'Pó',       heatMult: 1.0,  priceMult: 1.25 },
+    maconha:  { id: 'maconha',  name: 'Maconha',  heatMult: 0.75, priceMult: 0.95 },
+    craque:   { id: 'craque',   name: 'Craque',   heatMult: 1.85, priceMult: 1.15 }
+  };
+
+  const SUPPLIER_LOTS = [
+    { id: 'matuto_ruim_barato', name: 'Matuto • Lote Fraco/Barato',  supplier: 'Matuto da Serra',  origin: 'Serra (perto)',  quality: 'Ruim',  qty: 40, cost: 900,  heat: 4,  note: 'Barata e pior, mas segura o giro.' },
+    { id: 'matuto_ruim_caro',   name: 'Matuto • Lote Fraco/Caro',    supplier: 'Matuto da Serra',  origin: 'Serra (apertado)', quality: 'Ruim',  qty: 30, cost: 1950, heat: 6,  note: 'Pior e cara — atravessador cobrou olho da cara.' },
+    { id: 'vendedor_bom_caro',  name: 'Fornecedor • Carga Boa/Cara', supplier: 'Vendedor Centro',  origin: 'Rota longa',     quality: 'Boa',   qty: 55, cost: 3400, heat: 8,  note: 'Melhor e cara: margem alta na boca.' },
+    { id: 'vendedor_longe',     name: 'Fornecedor • Rota Longe',     supplier: 'Parceiro Baixada', origin: 'Longe (frete)',  quality: 'Média', qty: 65, cost: 3100, heat: 10, note: 'Mais cara por causa da distância.' },
+    { id: 'inter_pura',         name: 'Mercado Inter • Pura Top',    supplier: 'Mercado Inter',    origin: 'Porto (risco)',  quality: 'Pura',  qty: 90, cost: 5200, heat: 14, note: 'Qualidade máxima, chama atenção.' }
+  ];
+
+  const AREA_COORDS = {
+    'Complexo de Israel (Vigário / Lucas / Cinco Bocas / Picapau)': [268, 78,  46, 16, 'TCP'],
+    'Complexo do Alemão (Nova Brasília / Fazendinha / Grota)':     [226, 102, 46, 16, 'CV'],
+    'Complexo da Penha (Vila Cruzeiro / Chatuba / Caixa D\'Água)':   [276, 102, 36, 16, 'CV'],
+    'Complexo da Maré (Parte TCP)':                                 [252, 124, 28, 12, 'TCP'],
+    'Complexo da Maré (Parte CV)':                                  [252, 138, 28, 12, 'CV'],
+    'Quitungo':                                                     [246, 86,  20, 11, 'TCP'],
+    'Guaporé':                                                      [246, 98,  20, 11, 'TCP'],
+    'Chapadão':                                                     [212, 80,  26, 14, 'CV'],
+    'Manguinhos':                                                   [214, 126, 22, 13, 'CV'],
+    'Jacarezinho':                                                  [196, 136, 22, 13, 'CV'],
+    'Mangueira':                                                    [204, 152, 22, 13, 'CV'],
+    'Complexo do Lins':                                             [184, 162, 26, 13, 'CV'],
+    'Andaraí':                                                      [192, 176, 20, 12, 'CV'],
+    'Juramento':                                                    [234, 90,  20, 11, 'CV'],
+    'Muquiço':                                                      [176, 120, 20, 12, 'TCP'],
+    'Morro do Dendê':                                               [324, 134, 30, 18, 'TCP'],
+    'Rocinha':                                                      [168, 212, 24, 14, 'CV'],
+    'Vidigal':                                                      [178, 228, 20, 12, 'CV'],
+    'Cantagalo':                                                    [208, 224, 20, 12, 'CV'],
+    'Pavãozinho':                                                   [196, 236, 22, 12, 'CV'],
+    'Santa Marta (Fubá / Campinho)':                                [222, 218, 28, 13, 'CV'],
+    'Santa Maria':                                                  [236, 228, 22, 12, 'CV'],
+    'Cidade de Deus':                                               [128, 198, 24, 14, 'CV'],
+    'Rio das Pedras (Milícia)':                                     [144, 202, 26, 14, 'MIL'],
+    'Muzema (Milícia)':                                             [152, 218, 22, 12, 'MIL'],
+    'Gardênia Azul':                                                [138, 186, 24, 12, 'CV'],
+    'Vila Kennedy':                                                 [122, 168, 24, 14, 'CV'],
+    'Senador Camará':                                               [98,  164, 24, 14, 'TCP'],
+    'Complexo da Coreia':                                           [108, 182, 26, 13, 'TCP'],
+    'Antares (Milícia)':                                            [76,  212, 26, 15, 'MIL'],
+    'Parque das Missões':                                           [248, 64,  28, 12, 'CV'],
+    'Jardim Catarina':                                              [340, 92,  30, 13, 'CV'],
+    'Pantanal':                                                     [292, 68,  24, 12, 'TCP']
+  };
+  const AREAS = Object.keys(AREA_COORDS);
+
+  const OP_CATS = [
+    { id: 'GUERRA', label: '⚔️ Guerra & Invasão' },
+    { id: 'INTEL',  label: '🕵️ Inteligência' },
+    { id: 'BOCA',   label: '📦 Boca & Caixa' },
+    { id: 'COM',    label: '🤝 Comunidade' }
+  ];
+
+  const OPS = [
+    { id: 'invadir',     cat: 'GUERRA', name: 'Invadir Favela',       desc: 'Troca de tiro interativa com seus Soldados + armas funcionais.', baseCost: 700, pts: 45, needsEnemy: true },
+    { id: 'enfraquecer', cat: 'GUERRA', name: 'Enfraquecer Facção',   desc: 'Derruba a defesa rival antes de subir o morro.',                baseCost: 450, pts: 20, needsEnemy: true },
+    { id: 'sondar',      cat: 'INTEL',  name: 'Mandar Olheiro',       desc: 'Usa Inteligência do Olheiro pra ver efetivo e escalão rival.',  baseCost: 180, pts: 12, needsEnemy: true },
+    { id: 'boca',        cat: 'BOCA',   name: 'Girar Boca de Fumo',   desc: 'Consome estoque de droga e usa VENDA dos Vapores pra lucrar.', baseCost: 250, pts: 14, needsEnemy: false },
+    { id: 'arrego',      cat: 'BOCA',   name: 'Cobrar Arrego',        desc: 'Recolhe taxa da pista (pode irritar o Batalhão).',               baseCost: 100, pts: 10, needsEnemy: false },
+    { id: 'carga',       cat: 'BOCA',   name: 'Roubo de Carga',       desc: 'Gera estoque extra de droga + grana, com risco de recuo.',     baseCost: 200, pts: 18, needsEnemy: false },
+    { id: 'gatonet',     cat: 'BOCA',   name: 'Gatonet e Gás',        desc: 'Receita fixa por favela controlada.',                            baseCost: 300, pts: 15, needsEnemy: false },
+    { id: 'baile',       cat: 'COM',    name: 'Baile',                desc: 'Sobe moral dos moradores, respeito geral e faz a droga vender muito bem no giro.', baseCost: 550, pts: 20, needsEnemy: false },
+    { id: 'cesta',       cat: 'COM',    name: 'Distribuir Cesta Básica', desc: 'Aumenta bastante a moral com os moradores e o respeito geral.', baseCost: 420, pts: 18, needsEnemy: false },
+    { id: 'asfalto',     cat: 'COM',    name: 'Asfaltar Rua',         desc: 'Obra na favela: forte subida na moral dos moradores e no respeito geral.', baseCost: 900, pts: 24, needsEnemy: false }
+  ];
+
+  const TUTORIAL_STEPS = [
+    {
+      num: 'PASSO 1 • HIERARQUIA',
+      title: 'Divida bem Soldado, Vapor, Gerente e Olheiro',
+      body: 'Na aba TROPAS, troque a função de cada cria: Soldado entra na troca de tiro, Vapor e Gerente puxam o giro da boca e Olheiro sonda a defesa rival.',
+      cta: 'Ir para TROPAS',
+      nav: 'troops'
+    },
+    {
+      num: 'PASSO 2 • FRENTES & MAPA',
+      title: 'Escolha a frente certa antes de avançar',
+      body: 'Em AÇÕES, use as categorias Guerra, Inteligência, Boca & Caixa e Comunidade. No MAPA, toque numa favela sua para evoluir a boca ou alocar guarnição.',
+      cta: 'Abrir MAPA',
+      nav: 'map'
+    },
+    {
+      num: 'PASSO 3 • DILEMAS & CONTATOS',
+      title: 'Segure o caixa e a pressão da PM',
+      body: 'Responda os dilemas na tela inicial (aumento, arrego, lote) e use CONTATOS para aliviar operação ou puxar carga sem travar o giro.',
+      cta: 'Ver CONTATOS',
+      nav: 'contacts'
+    },
+    {
+      num: 'PASSO 4 • TIROTEIO & SAVES',
+      title: 'Postura na bala e backup seguro',
+      body: 'Durante a invasão, use Focar, Segurar ou Avançar. No Perfil (ícone do topo), salve nos Slots 1/2 ou exporte/importe JSON.',
+      cta: 'Abrir PERFIL',
+      nav: 'profile'
+    }
+  ];
+
+  const VULGOS = [
+    'Toninho do Chapadão', 'GB de Vigário', 'Jotta de Vigário', 'Neguinho da Penha',
+    'Biel do Complexo', 'Dudu da Maré', 'Vitinho do Alemão', 'Léo da Rocinha',
+    'Marcinho da Coreia', 'Ruan do Jacaré', 'Caio da Mangueira', 'TH do Vidigal',
+    'Patolino de Manguinhos', 'Zé do Borel', 'Gugu da Cidade Alta', 'PH de Lucas',
+    'Bruno do Dendê', 'Kayke do Quitungo', 'Nandinho de Brás de Pina', 'Rael da Providência',
+    'DG do Caju', 'Marlon do Salgueiro', 'Juninho da Serrinha', 'PK do Turano',
+    'Rick do São Carlos', 'Yan do Fallet', 'Matheus do Fogueteiro', 'Samuel da Mineira',
+    'Vitor do Santo Amaro', 'Luan da Tavares Bastos', 'Davi do Pavão', 'Jean do Cantagalo',
+    'Wesley da Barreira', 'Igor do Muquiço', 'Diego da Serrinha', 'Felipe do Barbante',
+    'Renan da Fazendinha', 'Lucas do Nova Brasília', 'Gabriel do Parque União', 'Pedro da Vila Cruzeiro',
+    'Allan do Juramento', 'Patrick da Furquim Mendes', 'Rafael do Gogó da Ema', 'Anderson do Jardim América',
+    'Thiago do Parada de Lucas', 'Robson da Cidade de Deus', 'Rodrigo do Gardênia Azul', 'Hugo da Muzema',
+    'Marcelo da Rio das Pedras', 'Leandro do Santo Cristo'
+  ];
+  const SKIN_TONES = ['#6b442a', '#8d5524', '#c68642', '#e0ac69', '#f1c27d'];
+  const HAIR_COLORS = ['#111111', '#261a14', '#3b2416', '#5a432b', '#d4a62c'];
+  const SHIRT_COLORS = ['#e63b48', '#22222c', '#39b54a', '#2fa4ff', '#f59e0b', '#a855f7'];
+
+  let draft = {
+    nick: '',
+    facName: 'Bonde Independente',
+    facSig: 'IND',
+    facColor: '#e63b48',
+    splitFrom: 'CV',
+    startCount: 2,
+    diff: 'NORMAL'
+  };
+
+  function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function pick(arr) { return arr[rand(0, arr.length - 1)]; }
+
+  function genMember(usedNames = [], forcedRole = null) {
+    let name = pick(VULGOS);
+    if (usedNames.includes(name)) name += ' ' + rand(2, 99);
+    const combate = rand(40, 92);
+    const venda = rand(38, 92);
+    const intel = rand(40, 94);
+    const agi = rand(45, 90);
+    const lideranca = rand(45, 92);
+    const role = forcedRole || (combate >= venda && combate >= intel ? 'soldado' : (venda >= intel ? 'vapor' : 'olheiro'));
+    const ovr = Math.round((combate + venda + intel + agi) / 4);
+    const cost = Math.round((700 + ovr * 18) * (S ? diffObj().costMult : 1));
+    return {
+      id: 'm_' + Math.random().toString(36).slice(2, 9),
+      name, role,
+      skin: pick(SKIN_TONES), hair: pick(HAIR_COLORS), shirt: pick(SHIRT_COLORS),
+      combate, venda, intel, agi, lideranca, ovr,
+      moral: rand(75, 95), wage: rand(120, 210), cost,
+      xp: 0, lvl: 1, status: 'ATIVO', weaponUid: null
+    };
+  }
+
+  function soldierSvg(s) {
+    return `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+      <rect width="48" height="48" fill="#12121a"/>
+      <path d="M8 48 C10 34, 38 34, 40 48 Z" fill="${s.shirt}"/>
+      <rect x="19" y="28" width="10" height="8" rx="3" fill="${s.skin}"/>
+      <circle cx="24" cy="20" r="10.5" fill="${s.skin}"/>
+      <path d="M13 18 C14 9, 34 9, 35 18 C32 13, 16 13, 13 18 Z" fill="${s.hair}"/>
+      <circle cx="20.5" cy="20.5" r="1.4" fill="#111"/>
+      <circle cx="27.5" cy="20.5" r="1.4" fill="#111"/>
+      <path d="M21 25 Q24 27 27 25" stroke="#111" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function weaponById(id) { return WEAPON_CATALOG.find(w => w.id === id) || WEAPON_CATALOG[0]; }
+  function weaponVisual(typeId) { return WEAPON_META[typeId] || WEAPON_META.pistola; }
+  function createWeaponItem(typeId) {
+    return { uid: 'w_' + Math.random().toString(36).slice(2, 9), typeId, condition: 100, broken: false };
+  }
+
+  function isNeighbor(a, b) {
+    if (!a || !b || !AREA_COORDS[a] || !AREA_COORDS[b]) return false;
+    const [x1, y1] = AREA_COORDS[a];
+    const [x2, y2] = AREA_COORDS[b];
+    return Math.hypot(x1 - x2, y1 - y2) <= 58;
+  }
+  function hasNeighborOwned(area, fId) { return AREAS.some(a => S.control[a] === fId && isNeighbor(a, area)); }
+
+  function initialControl(splitFrom, customId, startCount) {
+    const c = {};
+    AREAS.forEach(a => { c[a] = AREA_COORDS[a][4]; });
+    const candidates = AREAS.filter(a => c[a] === splitFrom);
+    const chosen = candidates.slice(0, Math.min(2, Math.max(1, startCount)));
+    chosen.forEach(a => { c[a] = customId; });
+    return { control: c, chosen };
+  }
+
+  function createGame(cfg) {
+    const d = DIFFS[cfg.diff] || DIFFS.NORMAL;
+    const customSig = (cfg.facSig || 'IND').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) || 'IND';
+    const safeSig = FACTION_IDS.includes(customSig) ? (customSig + '1').slice(0, 5) : customSig;
+    const splitFrom = FACTION_IDS.includes(cfg.splitFrom) ? cfg.splitFrom : 'CV';
+    const customFac = {
+      id: safeSig,
+      name: (cfg.facName || 'Facção Independente').trim().slice(0, 28) || 'Facção Independente',
+      c: /^#[0-9a-fA-F]{6}$/.test(cfg.facColor || '') ? cfg.facColor : '#e63b48',
+      type: 'faccao', isCustom: true
+    };
+    const { control, chosen } = initialControl(splitFrom, safeSig, Number(cfg.startCount) || 2);
+
+    const enemyGarrison = {};
+    const enemyWeaponTier = {};
+    const scouted = {};
+    const bocaLevel = {};
+    const areaSoldiers = {};
+    AREAS.forEach(a => {
+      enemyGarrison[a] = control[a] === safeSig ? 0 : rand(4, 9);
+      enemyWeaponTier[a] = control[a] === safeSig ? 1 : rand(1, 3);
+      scouted[a] = control[a] === safeSig;
+      bocaLevel[a] = 1;
+      areaSoldiers[a] = control[a] === safeSig ? rand(3, 6) : 0;
+    });
+
+    const diplomacy = {};
+    FACTION_IDS.forEach(id => {
+      diplomacy[id] = { rel: id === splitFrom ? -60 : rand(-25, 10), state: id === splitFrom ? 'RIVAIS (RACHA)' : 'NEUTRO', truceDays: 0 };
+    });
+
+    const score = { CV: 0, TCP: 0, MIL: 0, ADA: 0 };
+    score[safeSig] = 0;
+
+    const myRoster = [genMember([], 'soldado'), genMember([], 'vapor'), genMember([], 'olheiro')];
+    const used = myRoster.map(x => x.name);
+    const market = [genMember(used), genMember(used), genMember(used), genMember(used)];
+
+    return {
+      setupDone: true,
+      nick: (cfg.nick || 'Cria').trim().slice(0, 20) || 'Cria',
+      faction: safeSig, customFaction: customFac, splitFrom, rankName: 'Líder De Facção',
+      diff: cfg.diff || 'NORMAL', day: 1, salary: d.cash, vault: d.vault,
+      respect: 40, moral: 84, moralMoradores: 75, baileBoost: 0,
+      stock: 48, heat: 15,
+      drugStock: { po: 20, maconha: 18, craque: 10 },
+      drugEnabled: { po: true, maconha: true, craque: true },
+      score, control, enemyGarrison, enemyWeaponTier, scouted, bocaLevel, areaSoldiers,
+      diplomacy,
+      arsenal: [createWeaponItem('pistola'), createWeaponItem('doze')],
+      roster: myRoster, market, plannedOps: [],
+      rightHandId: myRoster[0].id,
+      pendingDilemmas: [],
+      contacts: {
+        governo: { name: 'Contato no Governo / BPM', role: 'Arrego, liberação de rota e alívio de operação', trust: 45, cooldown: 0 },
+        inter:   { name: 'Mercado Internacional',      role: 'Lotes pesados de droga pura e armas de alto escalão', trust: 35, cooldown: 0 },
+        matuto:  { name: 'Matuto da Serra',            role: 'Erva/pasta artesanal barata, alta margem no vapor', trust: 55, cooldown: 0 }
+      },
+      account: { loggedIn: false, handle: (cfg.nick || 'Cria').trim().slice(0, 20) || 'Cria', pinSet: false, lastLogin: null, sessionMode: 'LOCAL' },
+      tutorialDone: false,
+      radio: [
+        `Dia 1: Racha na ${splitFrom}! Você fundou a ${customFac.name} (${safeSig}) com: ${chosen.join(', ')}.`,
+        `Organize sua hierarquia: Soldado vai pra guerra, Vapor/Gerente giram a boca e Olheiro sonda área rival.`
+      ],
+      history: []
+    };
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      return p && p.setupDone ? p : null;
+    } catch { return null; }
+  }
+
+  let S = loadGame();
+  let page = 'home';
+  let opsCat = 'GUERRA';
+  let troopsTab = 'ROSTER';
+  let activeDrug = 'po';
+  let areaPick = AREAS[0];
+  let mapFilter = 'ALL';
+  let mapSearch = '';
+  let toastTimer = null;
+  let activeBattle = null;
+  let pendingQueueAfterBattle = [];
+  let battleAutoTimer = null;
+  let battleStance = 'PADRAO';
+  let tutorialStep = 0;
+
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const allFactions = () => (S && S.customFaction) ? [S.customFaction, ...FACTIONS] : FACTIONS;
+  const fac = id => allFactions().find(f => f.id === id) || FACTIONS[0];
+  const diffObj = () => DIFFS[S.diff] || DIFFS.NORMAL;
+  const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); } catch {} };
+  const ownedAreas = id => AREAS.filter(a => S.control[a] === id);
+  const byRole = r => S.roster.filter(m => m.role === r);
+  const getManagers = () => S.roster.filter(m => m.role === 'gerente');
+
+  function syncTotalStock() {
+    if (!S || !S.drugStock) return;
+    S.stock = (S.drugStock.po || 0) + (S.drugStock.maconha || 0) + (S.drugStock.craque || 0);
+  }
+
+  const DRUG_CATALOG_V13 = {
+    erva:  { name: 'Erva',  baseWholesale: 40, baseRetail: 85,  spoilageTurns: 4, minRespect: 0 },
+    po:    { name: 'Pó',    baseWholesale: 90, baseRetail: 190, spoilageTurns: 3, minRespect: 45 },
+    pedra: { name: 'Pedra', baseWholesale: 70, baseRetail: 155, spoilageTurns: 3, minRespect: 25 }
+  };
+  const PURITY_MODS_V13 = {
+    baixa:  { priceMult: 0.75, heatMult: 1.25 },
+    padrao: { priceMult: 1.0,  heatMult: 1.0 },
+    alta:   { priceMult: 1.35, heatMult: 0.85 }
+  };
+
+  function getSoldierRarity(soldier) {
+    const peak = Math.max(soldier.intel || 0, soldier.combate || 0, soldier.venda || 0, soldier.ovr || 0);
+    if (peak >= 80) {
+      return { tier: 'Raro', badge: 'RAR', tagClass: 'info', mult: 3.0, minRespect: 65, opCostDiscount: 0.25, errorReduction: 0.45 };
+    }
+    if (peak >= 60) {
+      return { tier: 'Bom', badge: 'BOM', tagClass: 'ok', mult: 1.6, minRespect: 35, opCostDiscount: 0.10, errorReduction: 0.20 };
+    }
+    return { tier: 'Comum', badge: 'COM', tagClass: '', mult: 1.0, minRespect: peak >= 45 ? 10 : 0, opCostDiscount: 0, errorReduction: 0 };
+  }
+
+  function evaluateRecruitment(soldier, playerRespect, ownedCount) {
+    const rarity = getSoldierRarity(soldier);
+    const baseFee = Math.round((soldier.cost || 700) * rarity.mult);
+    if (playerRespect < rarity.minRespect) {
+      return { allowed: false, status: 'bloqueado', fee: baseFee, reason: `Exige Respeito ${rarity.minRespect} (você tem ${playerRespect}).` };
+    }
+    if (playerRespect < rarity.minRespect + 20) {
+      const extraMult = ownedCount > 0 ? 1.3 : 1.6;
+      return {
+        allowed: true, status: 'exigencia_extra', fee: Math.round(baseFee * extraMult),
+        reason: ownedCount > 0 ? 'Luva extra (+30%) por indicação de área.' : 'Luva pesada (+60%) por falta de respaldo.'
+      };
+    }
+    return { allowed: true, status: 'confortavel', fee: baseFee, reason: 'Fechamento padrão.' };
+  }
+
+  function buildMemberDialogue(member) {
+    const rarity = getSoldierRarity(member);
+    const pools = {
+      calmo: [
+        'Tá tudo no eixo, chefe. O movimento rendeu hoje.',
+        'Sem novidade na pista, só de olho nos becos.'
+      ],
+      alerta: [
+        'Rádio tá quente desde cedo, melhor não vacilar na pista.',
+        'Teve viatura rondando no entorno — segura o giro.'
+      ],
+      rumor_raro: [
+        'Tô sentindo cheiro de troca de lado no morro vizinho... quer que eu cruze a info?',
+        'Escutei um papo torto sobre carga pesada descendo hoje.'
+      ]
+    };
+    const pool = (rarity.tier === 'Raro' && Math.random() < 0.45)
+      ? pools.rumor_raro
+      : (S.heat >= 60 ? pools.alerta : pools.calmo);
+    const line = pick(pool);
+    const choices = [
+      { id: 'cobrar', label: 'Cobrar resultado', sub: '+caixa, -moral, +PM' },
+      { id: 'moral',  label: 'Trocar ideia / dar moral', sub: '+moral, +respeito' }
+    ];
+    if (rarity.tier !== 'Comum') choices.push({ id: 'rumor', label: 'Puxar rumor', sub: 'ler pista e baixar PM' });
+    choices.push({ id: 'dispensa', label: 'Dispensa rápida', sub: 'fechar papo' });
+    return { rarity, line, choices };
+  }
+
+  function applyDialogueChoice(memberId, choiceId) {
+    const m = S.roster.find(x => x.id === memberId);
+    if (!m) return;
+    const rarity = getSoldierRarity(m);
+    if (choiceId === 'cobrar') {
+      const gain = Math.round(350 * rarity.mult);
+      S.vault += gain;
+      S.heat = Math.min(100, S.heat + 12);
+      m.moral = Math.max(15, m.moral - 10);
+      addRadio(`💬 Cobrança em ${m.name}: +R$ ${gain} no caixa, +12% PM.`);
+      toast(`Entrou R$ ${gain} no caixa; clima pesou.`);
+    } else if (choiceId === 'moral') {
+      m.moral = Math.min(100, m.moral + 10);
+      S.respect = Math.min(100, S.respect + 2);
+      addRadio(`💬 Resenha com ${m.name}: moral subiu.`);
+      toast(`${m.name} fechou mais firme.`);
+    } else if (choiceId === 'rumor') {
+      S.heat = Math.max(0, S.heat - 8);
+      addRadio(`🕵️ Rumor de ${m.name} (${rarity.tier}): pista lida, -8% pressão PM.`);
+      toast('Rumor cruzado: -8% pressão PM.');
+    }
+    save();
+    openMemberSheet(memberId);
+    render();
+  }
+
+  function openMemberSheet(memberId) {
+    const m = S.roster.find(x => x.id === memberId);
+    if (!m) return;
+    const dlg = buildMemberDialogue(m);
+    document.getElementById('sheetContent').innerHTML = `
+      <div class="sheet-handle"></div>
+      <div class="eyebrow">DIÁLOGO • ${esc(dlg.rarity.tier.toUpperCase())} • ${esc(m.role.toUpperCase())}</div>
+      <h2 style="margin:4px 0">${esc(m.name)}</h2>
+      <div class="radio-box" style="margin:8px 0 10px"><div class="radio-item">"${esc(dlg.line)}"</div></div>
+      <div class="row-actions">
+        ${dlg.choices.map(c => `<button class="btn secondary sm" data-dlg-member="${esc(m.id)}" data-dlg-choice="${c.id}">${esc(c.label)} <span class="muted">(${esc(c.sub)})</span></button>`).join('')}
+        <button class="btn ghost sm" data-close-sheet="1">FECHAR</button>
+      </div>
+    `;
+    document.getElementById('sheetBackdrop').classList.add('open');
+  }
+
+  function buyWholesaleBatch(drugKey, qty, purity) {
+    ensureState();
+    const item = DRUG_CATALOG_V13[drugKey];
+    const mod = PURITY_MODS_V13[purity] || PURITY_MODS_V13.padrao;
+    if (!item) return;
+    if ((S.respect || 0) < item.minRespect) {
+      toast(`Fornecedor exige Respeito ${item.minRespect} pra ${item.name}.`);
+      return;
+    }
+    const total = Math.round(item.baseWholesale * mod.priceMult * qty * diffObj().costMult);
+    if (S.vault < total) { toast('Caixa insuficiente.'); return; }
+    S.vault -= total;
+    const seizureChance = Math.min(0.65, ((S.heat || 0) / 140) * mod.heatMult + qty * 0.008);
+    if (Math.random() < seizureChance) {
+      S.heat = Math.min(100, S.heat + 10);
+      addRadio(`🚨 Carga de ${item.name} (${purity}) apreendida no trajeto! (-R$ ${total})`);
+      toast('Carga apreendida no trajeto!');
+      save(); render(); return;
+    }
+    S.batches = S.batches || [];
+    S.batches.push({ id: 'b_' + Math.random().toString(36).slice(2, 7), drugKey, qty, purity, turnsHeld: 0, maxTurns: item.spoilageTurns });
+    if (drugKey === 'po') S.drugStock.po = (S.drugStock.po || 0) + qty;
+    else if (drugKey === 'erva') S.drugStock.maconha = (S.drugStock.maconha || 0) + qty;
+    else S.drugStock.craque = (S.drugStock.craque || 0) + qty;
+    syncTotalStock();
+    S.heat = Math.min(100, S.heat + Math.round(qty * 0.4 * mod.heatMult));
+    addRadio(`📦 Atacado: +${qty} ${item.name} (${purity}) por R$ ${total}.`);
+    toast(`Lote de ${item.name} entrou no giro!`);
+    save(); render();
+  }
+
+  function sellBatchesTurn() {
+    if (!S.batches || !S.batches.length) return;
+    const managers = [...getManagers(), ...byRole('vapor')];
+    const best = managers[0] || { intel: 40, ovr: 45 };
+    const rarity = getSoldierRarity(best);
+    const lossRate = Math.max(0.02, 0.22 - (best.intel || 40) * 0.0018 - rarity.errorReduction * 0.08);
+    const cap = 28 + ownedAreas(S.faction).length * 8;
+    let sold = 0, rev = 0;
+    const next = [];
+    for (const b of S.batches) {
+      const item = DRUG_CATALOG_V13[b.drugKey];
+      const mod = PURITY_MODS_V13[b.purity] || PURITY_MODS_V13.padrao;
+      const room = Math.max(0, cap - sold);
+      const toSell = Math.min(b.qty, room);
+      if (toSell > 0) {
+        const eff = Math.max(0, toSell - Math.floor(toSell * lossRate));
+        rev += Math.round(eff * item.baseRetail * mod.priceMult * diffObj().saleMult);
+        sold += toSell;
+        b.qty -= toSell;
+      }
+      b.turnsHeld += 1;
+      if (b.qty > 0 && b.turnsHeld <= b.maxTurns) next.push(b);
+    }
+    S.batches = next;
+    if (rev > 0) {
+      S.vault += rev;
+      S.heat = Math.min(100, S.heat + Math.round(sold * 0.35));
+      addRadio(`💊 Varejo (lotes): vendeu ${sold} un, +R$ ${rev.toLocaleString('pt-BR')} no caixa.`);
+    }
+  }
+
+  function ensureState() {
+    if (!S) return;
+    if (typeof S.stock !== 'number') S.stock = 40;
+    if (typeof S.heat !== 'number') S.heat = 15;
+    if (typeof S.moralMoradores !== 'number') S.moralMoradores = 75;
+    if (typeof S.baileBoost !== 'number') S.baileBoost = 0;
+    if (!Array.isArray(S.pendingDilemmas)) S.pendingDilemmas = [];
+    if (!S.bocaLevel) { S.bocaLevel = {}; AREAS.forEach(a => { S.bocaLevel[a] = 1; }); }
+    if (!S.areaSoldiers) { S.areaSoldiers = {}; AREAS.forEach(a => { S.areaSoldiers[a] = S.control[a] === S.faction ? rand(3, 6) : 0; }); }
+    if (!S.drugStock) { const base = Math.max(10, Math.round(S.stock / 3)); S.drugStock = { po: base, maconha: base, craque: Math.round(base * 0.6) }; }
+    if (!S.drugEnabled) S.drugEnabled = { po: true, maconha: true, craque: true };
+    if (!Array.isArray(S.batches)) S.batches = [];
+    if (!S.contacts) {
+      S.contacts = {
+        governo: { name: 'Contato no Governo / BPM', role: 'Arrego, liberação de rota e alívio de operação', trust: 45, cooldown: 0 },
+        inter:   { name: 'Mercado Internacional',      role: 'Lotes pesados de droga pura e armas de alto escalão', trust: 35, cooldown: 0 },
+        matuto:  { name: 'Matuto da Serra',            role: 'Erva/pasta artesanal barata, alta margem no vapor', trust: 55, cooldown: 0 }
+      };
+    }
+    S.roster.forEach(m => {
+      m.xp = m.xp || 0;
+      m.lvl = m.lvl || 1;
+      m.status = m.status || 'ATIVO';
+      if (!('weaponUid' in m)) m.weaponUid = null;
+      if (typeof m.lideranca !== 'number') m.lideranca = rand(45, 92);
+    });
+    S.market.forEach(m => { if (typeof m.lideranca !== 'number') m.lideranca = rand(45, 92); });
+    if (!S.rightHandId) {
+      const cand = S.roster.find(m => m.role === 'braco') || S.roster[0] || null;
+      S.rightHandId = cand ? cand.id : null;
+    }
+    if (!S.account) {
+      try { S.account = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch {}
+      if (!S.account) S.account = { loggedIn: false, handle: S.nick || 'Cria', pinSet: false, lastLogin: null, sessionMode: 'LOCAL' };
+    }
+    if (typeof S.tutorialDone !== 'boolean') S.tutorialDone = false;
+    if (S.day >= 2 && S.pendingDilemmas.length === 0 && Math.random() < 0.45) spawnDilemma();
+    syncTotalStock();
+  }
+
+  function getRightHand() {
+    ensureState();
+    return S.roster.find(m => m.id === S.rightHandId) || S.roster.find(m => m.role === 'braco') || null;
+  }
+  function canRightHandHire() {
+    const rh = getRightHand();
+    return Boolean(rh && (rh.lideranca || 0) >= 60);
+  }
+
+  function addRadio(msg) {
+    S.radio.unshift(`Dia ${S.day}: ${msg}`);
+    S.radio = S.radio.slice(0, 14);
+  }
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+  }
+
+  function addXp(member, amount) {
+    if (!member) return;
+    member.xp = (member.xp || 0) + amount;
+    if (member.xp >= 100) {
+      member.xp -= 100;
+      member.lvl = (member.lvl || 1) + 1;
+      if (member.role === 'soldado') member.combate = Math.min(99, member.combate + 3);
+      else if (member.role === 'vapor' || member.role === 'gerente') member.venda = Math.min(99, member.venda + 3);
+      else member.intel = Math.min(99, member.intel + 3);
+      addRadio(`⬆️ ${member.name} subiu para Nível ${member.lvl}!`);
+    }
+  }
+
+  function spawnDilemma() {
+    if (!S || S.pendingDilemmas.length >= 2) return;
+    const pool = [];
+    if (S.roster.length) {
+      const m = pick(S.roster);
+      pool.push({
+        id: 'd_' + Math.random().toString(36).slice(2, 7), kind: 'AUMENTO', targetId: m.id,
+        title: `${m.name} pediu aumento`, desc: `Tá segurando a bronca como ${m.role.toUpperCase()} e quer +R$ 80/dia no salário.`,
+        options: [
+          { id: 'give', label: 'Dar aumento (+R$ 80/d)', sub: 'Sobe moral e fidelidade' },
+          { id: 'wait', label: 'Mandar esperar',         sub: 'Risco médio de cair moral' },
+          { id: 'deny', label: 'Negar na lata',          sub: 'Economiza caixa, risco de racha/saída' }
+        ]
+      });
+    }
+    pool.push({
+      id: 'd_' + Math.random().toString(36).slice(2, 7), kind: 'BATALHAO',
+      title: 'Batalhão quer mais no arrego', desc: 'O oficial mandou recado que o arrego tá barato e quer +R$ 1.800 no caixa.',
+      options: [
+        { id: 'pay',  label: 'Dar arrego (-R$ 1.800)', sub: 'Baixa pressão policial (-20)' },
+        { id: 'keep', label: 'Manter no mesmo valor',  sub: 'Risco de operação surpresa' },
+        { id: 'cut',  label: 'Tirar arrego',           sub: 'Sobe respeito, mas dispara alerta (+25)' }
+      ]
+    });
+    pool.push({
+      id: 'd_' + Math.random().toString(36).slice(2, 7), kind: 'MATUTO',
+      title: 'Matuto ofereceu carga fora de hora', desc: 'Chegou um lote de droga boa por R$ 1.400 (caixa) com desconto.',
+      options: [
+        { id: 'buy',  label: 'Fechar o lote (+35 estoque)', sub: 'Gira mais boca com o Vapor' },
+        { id: 'skip', label: 'Dispensa por hoje',           sub: 'Sem gasto' }
+      ]
+    });
+    S.pendingDilemmas.push(pick(pool));
+  }
+
+  function resolveDilemma(dId, optId) {
+    const idx = S.pendingDilemmas.findIndex(d => d.id === dId);
+    if (idx === -1) return;
+    const d = S.pendingDilemmas[idx];
+    if (d.kind === 'AUMENTO') {
+      const m = S.roster.find(x => x.id === d.targetId);
+      if (optId === 'give') {
+        if (S.vault < 400) { toast('Caixa sem R$ 400 de luva.'); return; }
+        S.vault -= 400;
+        if (m) { m.wage += 80; m.moral = Math.min(100, m.moral + 15); }
+        S.moral = Math.min(100, S.moral + 5);
+        addRadio(`Você deu aumento pra ${m ? m.name : 'o cria'}. Moral subiu.`);
+      } else if (optId === 'wait') {
+        if (m) m.moral = Math.max(20, m.moral - 6);
+        addRadio(`${m ? m.name : 'Cria'} ficou aguardando resposta sobre o aumento.`);
+      } else {
+        if (m && m.id !== S.rightHandId && Math.random() < 0.45) {
+          S.roster = S.roster.filter(x => x.id !== m.id);
+          addRadio(`${m.name} não aceitou o não e pulou fora da facção!`);
+        } else {
+          if (m) m.moral = Math.max(15, m.moral - 18);
+          addRadio(`Aumento negado. Clima pesado na tropa.`);
+        }
+      }
+    } else if (d.kind === 'BATALHAO') {
+      if (optId === 'pay') {
+        if (S.vault < 1800) { toast('Caixa sem R$ 1.800.'); return; }
+        S.vault -= 1800; S.heat = Math.max(0, S.heat - 20); S.contacts.governo.trust = Math.min(100, S.contacts.governo.trust + 12);
+        addRadio(`Arrego reforçado com o Batalhão. Pressão caiu.`);
+      } else if (optId === 'keep') {
+        S.heat = Math.min(100, S.heat + 10);
+        addRadio(`Você manteve o arrego antigo. Pista sob observação.`);
+      } else {
+        S.heat = Math.min(100, S.heat + 25); S.respect = Math.min(100, S.respect + 6); S.contacts.governo.trust = Math.max(0, S.contacts.governo.trust - 20);
+        addRadio(`Você cortou o arrego! Respeito subiu, mas o cerco apertou.`);
+      }
+    } else if (d.kind === 'MATUTO') {
+      if (optId === 'buy') {
+        if (S.vault < 1400) { toast('Caixa sem R$ 1.400.'); return; }
+        S.vault -= 1400; S.drugStock.po = (S.drugStock.po || 0) + 35; syncTotalStock(); S.contacts.matuto.trust = Math.min(100, S.contacts.matuto.trust + 10);
+        addRadio(`Fechou com o Matuto: +35 de Pó no estoque da boca.`);
+      } else {
+        addRadio(`Você dispensou o lote do Matuto.`);
+      }
+    }
+    S.pendingDilemmas.splice(idx, 1);
+    save(); render();
+  }
+
+  // ---- Batalha Interativa ----
+  function startInteractiveBattle(area) {
+    ensureState();
+    battleStance = 'PADRAO';
+    const enemyId = S.control[area];
+    const mySoldiers = byRole('soldado').filter(m => m.status !== 'FERIDO');
+    if (mySoldiers.length === 0) {
+      addRadio(`Invasão em ${area} abortada: nenhum Soldado ATIVO na hierarquia!`);
+      finishBattleQueue();
+      return;
+    }
+    const usedUids = new Set();
+    const workingWeapons = [...S.arsenal].filter(w => !w.broken).sort((a, b) => weaponById(b.typeId).dmg - weaponById(a.typeId).dmg);
+    const attackers = mySoldiers.map(m => {
+      let wItem = m.weaponUid ? workingWeapons.find(w => w.uid === m.weaponUid && !usedUids.has(w.uid)) : null;
+      if (!wItem) wItem = workingWeapons.find(w => !usedUids.has(w.uid)) || null;
+      if (wItem) usedUids.add(wItem.uid);
+      const wInfo = wItem ? weaponById(wItem.typeId) : { name: 'Mão limpa', tier: 0, dmg: 8, acc: 0 };
+      return {
+        id: m.id, name: m.name, hp: 100, maxHp: 100, combate: m.combate,
+        weaponUid: wItem ? wItem.uid : null, weaponTypeId: wItem ? wItem.typeId : 'pistola',
+        weaponName: wInfo.name, weaponDmg: wInfo.dmg, weaponAcc: wInfo.acc, alive: true
+      };
+    });
+    const eCount = S.enemyGarrison[area] || rand(4, 8);
+    const eTier = S.enemyWeaponTier[area] || 1;
+    const eWeaponPool = WEAPON_CATALOG.filter(w => w.tier <= eTier);
+    const defenders = Array.from({ length: eCount }, (_, i) => {
+      const wInfo = pick(eWeaponPool);
+      return { id: 'e_' + i, name: `Defensor ${enemyId} #${i + 1}`, hp: 100, maxHp: 100, combate: rand(42, 72), weaponTypeId: wInfo.id, weaponName: wInfo.name, weaponDmg: wInfo.dmg, weaponAcc: wInfo.acc, alive: true };
+    });
+
+    activeBattle = {
+      area, enemyId, neighbor: hasNeighborOwned(area, S.faction), round: 0,
+      attackers, defenders,
+      logs: [`Troca de tiro em ${area}! Postura inicial: ${battleStance}.`],
+      lastTracer: null, finished: false, won: false
+    };
+    renderBattleModal();
+    document.getElementById('battleBackdrop').classList.add('open');
+  }
+
+  function stepBattle() {
+    if (!activeBattle || activeBattle.finished) return;
+    const b = activeBattle;
+    const aliveA = b.attackers.filter(u => u.alive);
+    const aliveD = b.defenders.filter(u => u.alive);
+    if (aliveA.length === 0 || aliveD.length === 0) { concludeBattle(); return; }
+
+    b.round += 1;
+    const aTurn = (b.round % 2 === 1);
+    const shooter = aTurn ? pick(aliveA) : pick(aliveD);
+    const target = aTurn ? (battleStance === 'FOCAR' ? aliveD.reduce((min, u) => u.hp < min.hp ? u : min, aliveD[0]) : pick(aliveD)) : pick(aliveA);
+
+    const stanceAcc = aTurn ? (battleStance === 'FOCAR' ? 8 : battleStance === 'AVANCAR' ? 4 : battleStance === 'SEGURAR' ? 10 : 0) : (battleStance === 'SEGURAR' ? -8 : 0);
+    const stanceDmg = aTurn ? (battleStance === 'AVANCAR' ? 1.2 : battleStance === 'SEGURAR' ? 0.85 : 1.0) : (battleStance === 'AVANCAR' ? 1.15 : 1.0);
+
+    const hitChance = Math.min(94, Math.max(28, 42 + shooter.combate * 0.45 + shooter.weaponAcc + (aTurn && b.neighbor ? 8 : 0) + stanceAcc));
+    const didHit = rand(1, 100) <= hitChance;
+    b.lastTracer = aTurn ? 'fire-r' : 'fire-l';
+
+    if (aTurn && shooter.weaponUid) {
+      const wItem = S.arsenal.find(w => w.uid === shooter.weaponUid);
+      if (wItem && !wItem.broken) {
+        wItem.condition = Math.max(0, wItem.condition - rand(5, 11));
+        if (wItem.condition === 0) {
+          wItem.broken = true;
+          b.logs.unshift({ type: 'kill', text: `⚠️ A arma ${shooter.weaponName} de ${shooter.name} QUEBROU no tiroteio!` });
+          shooter.weaponDmg = 8; shooter.weaponName = 'Arma quebrada (mão)'; shooter.weaponAcc = 0;
+        }
+      }
+    }
+
+    if (didHit) {
+      const dmg = Math.max(10, Math.round((shooter.weaponDmg + rand(-5, 12)) * stanceDmg));
+      target.hp = Math.max(0, target.hp - dmg);
+      if (target.hp === 0) {
+        target.alive = false;
+        b.logs.unshift({ type: 'kill', text: `R${b.round}: ${shooter.name} atirou em ${target.name} (${shooter.weaponName}) e MATOU (-${dmg} HP)!` });
+      } else {
+        b.logs.unshift({ type: 'hit', text: `R${b.round}: ${shooter.name} acertou ${target.name} (${shooter.weaponName}) — FERIU (-${dmg} HP, restam ${target.hp}).` });
+      }
+    } else {
+      b.logs.unshift({ type: 'miss', text: `R${b.round}: ${shooter.name} atirou em ${target.name} (${shooter.weaponName}), mas ERROU o disparo.` });
+    }
+
+    if (b.attackers.every(u => !u.alive) || b.defenders.every(u => !u.alive)) concludeBattle();
+    else renderBattleModal();
+  }
+
+  function concludeBattle() {
+    clearInterval(battleAutoTimer); battleAutoTimer = null;
+    const b = activeBattle;
+    b.finished = true;
+    const aliveA = b.attackers.filter(u => u.alive);
+    const aliveD = b.defenders.filter(u => u.alive);
+    b.won = aliveD.length === 0 && aliveA.length > 0;
+
+    const fallenIds = b.attackers.filter(u => !u.alive).map(u => u.id);
+    const wounded = [];
+    const deadIds = [];
+    fallenIds.forEach(id => {
+      if (Math.random() < 0.65) {
+        const m = S.roster.find(x => x.id === id);
+        if (m) { m.status = 'FERIDO'; wounded.push(m.name); }
+      } else {
+        deadIds.push(id);
+      }
+    });
+    if (deadIds.length) S.roster = S.roster.filter(m => !deadIds.includes(m.id));
+
+    if (b.won) {
+      S.control[b.area] = S.faction;
+      S.enemyGarrison[b.area] = 0;
+      S.areaSoldiers[b.area] = Math.max(2, aliveA.length);
+      S.respect = Math.min(100, S.respect + 8);
+      S.moral = Math.min(100, S.moral + 6);
+      S.score[S.faction] = (S.score[S.faction] || 0) + 45;
+      if (S.diplomacy[b.enemyId]) S.diplomacy[b.enemyId].rel = Math.max(-100, S.diplomacy[b.enemyId].rel - 22);
+      byRole('soldado').forEach(m => addXp(m, 35));
+      addRadio(`VITÓRIA! ${b.area} tomada! Feridos: ${wounded.length}, Baixas: ${deadIds.length}.`);
+      S.history.unshift({ day: S.day, op: 'Invadir Favela', area: b.area, note: `Conquistada (${deadIds.length} baixas)`, pts: 45 });
+    } else {
+      S.enemyGarrison[b.area] = Math.max(1, aliveD.length);
+      S.respect = Math.max(0, S.respect - 5);
+      S.moral = Math.max(15, S.moral - 8);
+      addRadio(`DERROTA em ${b.area}. Defesa de ${b.enemyId} segurou (${aliveD.length} vivos). Feridos: ${wounded.length}, Baixas: ${deadIds.length}.`);
+      S.history.unshift({ day: S.day, op: 'Invadir Favela', area: b.area, note: `Recuada (${deadIds.length} baixas)`, pts: 0 });
+    }
+    save();
+    renderBattleModal();
+  }
+
+  function renderBattleModal() {
+    const b = activeBattle;
+    if (!b) return;
+    const leftIcons = b.attackers.slice(0, 3).map(u => `<span class="gun-icon ${b.lastTracer==='fire-r'?'firing':''}" title="${esc(u.weaponName)}">${weaponVisual(u.weaponTypeId).svg}</span>`).join('');
+    const rightIcons = b.defenders.slice(0, 3).map(u => `<span class="gun-icon ${b.lastTracer==='fire-l'?'firing':''}" title="${esc(u.weaponName)}">${weaponVisual(u.weaponTypeId).svg}</span>`).join('');
+
+    document.getElementById('battleContent').innerHTML = `
+      <div class="eyebrow">TROCA DE TIRO AO VIVO • ${esc(b.area)} ${b.neighbor ? '• VIZINHA' : ''} • ${battleStance}</div>
+      <h2 style="margin:3px 0">${b.finished ? (b.won ? 'VITÓRIA NA INVASÃO!' : 'INVASÃO DERROTADA') : `Rodada ${b.round}`}</h2>
+
+      <div class="battle-stage">
+        <div class="gun-side left">${leftIcons}</div>
+        ${b.lastTracer ? `<div class="tracer ${b.lastTracer}"></div>` : ''}
+        <div class="gun-side right">${rightIcons}</div>
+      </div>
+
+      <div class="battle-units">
+        <div>
+          <small class="eyebrow">SEUS SOLDADOS (${b.attackers.filter(x=>x.alive).length})</small>
+          ${b.attackers.map(u => `
+            <div class="unit-box ${u.alive?'':'dead'}">
+              <b>${esc(u.name)}</b> (${u.hp} HP)
+              <div class="muted" style="font-size:9px">${esc(u.weaponName)}</div>
+              <div class="bar" style="--c:#38c172"><i style="width:${u.hp}%"></i></div>
+            </div>
+          `).join('')}
+        </div>
+        <div>
+          <small class="eyebrow">DEFESA ${esc(b.enemyId)} (${b.defenders.filter(x=>x.alive).length})</small>
+          ${b.defenders.map(u => `
+            <div class="unit-box ${u.alive?'':'dead'}">
+              <b>${esc(u.name)}</b> (${u.hp} HP)
+              <div class="muted" style="font-size:9px">${esc(u.weaponName)}</div>
+              <div class="bar" style="--c:#e63b48"><i style="width:${u.hp}%"></i></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="battle-log">
+        ${b.logs.slice(0, 12).map(l => typeof l === 'string' ? `<div class="log-line">${esc(l)}</div>` : `<div class="log-line ${l.type}">${esc(l.text)}</div>`).join('')}
+      </div>
+
+      ${!b.finished ? `
+        <div class="row-actions" style="margin-top:8px">
+          <button class="btn ${battleStance==='FOCAR'?'warn':'secondary'} sm" data-stance="FOCAR">🎯 Focar Alvo</button>
+          <button class="btn ${battleStance==='SEGURAR'?'ok':'secondary'} sm" data-stance="SEGURAR">🛡️ Segurar</button>
+          <button class="btn ${battleStance==='AVANCAR'?'danger':'secondary'} sm" data-stance="AVANCAR">🔥 Avançar</button>
+        </div>
+        <div class="row-actions" style="margin-top:8px">
+          <button class="btn" data-battle-step="1">PRÓXIMO TIRO</button>
+          <button class="btn warn" data-battle-auto="1">${battleAutoTimer ? 'PAUSAR AUTO' : 'AUTO TIROTEIO'}</button>
+        </div>
+      ` : `
+        <div class="row-actions" style="margin-top:10px">
+          <button class="btn ok" style="width:100%" data-close-battle="1">CONCLUIR E VOLTAR</button>
+        </div>
+      `}
+    `;
+  }
+
+  function finishBattleQueue() {
+    if (pendingQueueAfterBattle.length > 0) startInteractiveBattle(pendingQueueAfterBattle.shift());
+    else { activeBattle = null; document.getElementById('battleBackdrop').classList.remove('open'); render(); }
+  }
+
+  // ---- Operações & Avanço do Dia ----
+  function queueOp(opId, area, paySource = 'vault') {
+    const op = OPS.find(o => o.id === opId);
+    if (!op) return;
+    if (op.needsEnemy && S.control[area] === S.faction) { toast('Escolha uma favela rival no mapa.'); return; }
+    const enemyId = S.control[area];
+    if (op.needsEnemy && S.diplomacy[enemyId] && S.diplomacy[enemyId].truceDays > 0) {
+      toast(`Trégua ativa com ${enemyId} (${S.diplomacy[enemyId].truceDays}d restantes).`); return;
+    }
+    const cost = Math.round(op.baseCost * diffObj().costMult);
+    if (paySource === 'vault') {
+      if (S.vault < cost) { toast('Caixa da facção sem saldo.'); return; }
+      S.vault -= cost;
+    } else {
+      if (S.salary < cost) { toast('Seu salário está sem saldo.'); return; }
+      S.salary -= cost;
+    }
+    S.plannedOps.push({ id: Math.random().toString(36).slice(2, 8), opId, area, paySource, cost });
+    save(); closeSheet(); toast(`${op.name} agendada para o próximo dia.`); render();
+  }
+
+  function cancelPlannedOp(id) {
+    const idx = S.plannedOps.findIndex(p => p.id === id);
+    if (idx === -1) return;
+    const p = S.plannedOps[idx];
+    if (p.paySource === 'vault') S.vault += p.cost; else S.salary += p.cost;
+    S.plannedOps.splice(idx, 1);
+    save(); toast('Ação cancelada.'); render();
+  }
+
+  function resolveDay() {
+    ensureState();
+    const d = diffObj();
+    const myAreas = ownedAreas(S.faction);
+    const ops = [...S.plannedOps];
+    S.plannedOps = [];
+    S.day += 1;
+
+    const vapors = byRole('vapor');
+    const managers = getManagers();
+    const olheiros = byRole('olheiro');
+    const vaporBonus = vapors.reduce((s, v) => s + v.venda, 0) / 100;
+    const managerBoost = managers.reduce((sum, g) => sum + (g.intel + g.venda) / 200, 0);
+    const bestIntel = olheiros.length ? Math.max(...olheiros.map(o => o.intel)) : 0;
+    const rightHand = getRightHand();
+    const leaderBonus = rightHand ? (rightHand.lideranca || 50) / 140 : 0;
+
+    pendingQueueAfterBattle = [];
+    let hadBoca = false;
+
+    ops.forEach(p => {
+      const op = OPS.find(o => o.id === p.opId);
+      if (!op) return;
+      const area = p.area;
+      const enemyId = S.control[area];
+
+      if (op.id === 'invadir') {
+        pendingQueueAfterBattle.push(area);
+      } else if (op.id === 'enfraquecer') {
+        const dmg = rand(1, 3);
+        S.enemyGarrison[area] = Math.max(1, (S.enemyGarrison[area] || 5) - dmg);
+        S.score[S.faction] += op.pts;
+        addRadio(`${area} enfraquecida: -${dmg} defensores de ${enemyId}.`);
+      } else if (op.id === 'sondar') {
+        if (!olheiros.length) addRadio(`Sem Olheiro na hierarquia para sondar ${area}.`);
+        else if (rand(1, 100) <= Math.min(95, 30 + bestIntel * 0.7)) {
+          S.scouted[area] = true;
+          const wMax = WEAPON_CATALOG.find(w => w.tier === S.enemyWeaponTier[area])?.name || 'Pistola';
+          addRadio(`OLHEIRO (${area}): ${S.enemyGarrison[area]} soldados inimigos, armas até ${wMax}.`);
+        } else addRadio(`Olheiro não conseguiu entrar em ${area} hoje (melhore a Inteligência).`);
+      } else if (op.id === 'boca') {
+        hadBoca = true;
+        let totalSale = 0, heatGain = 0;
+        ['po', 'maconha', 'craque'].forEach(k => {
+          if (!S.drugEnabled[k]) return;
+          const avail = S.drugStock[k] || 0;
+          if (avail <= 0) return;
+          const sold = Math.min(avail, rand(8, 18) + myAreas.length * 2);
+          S.drugStock[k] -= sold;
+          const dt = DRUG_TYPES[k];
+          const unitPrice = Math.round((45 + managers.length * 10) * dt.priceMult * (1 + managerBoost * 0.45 + vaporBonus * 0.25) * d.saleMult);
+          totalSale += sold * unitPrice;
+          heatGain += Math.round(sold * 0.25 * dt.heatMult);
+        });
+        syncTotalStock();
+        S.vault += totalSale;
+        S.salary += Math.round(totalSale * 0.15);
+        S.heat = Math.min(100, (S.heat || 0) + heatGain);
+        S.score[S.faction] += op.pts;
+        addRadio(`💊 Boca (Pó/Maconha/Craque): +R$ ${totalSale.toLocaleString('pt-BR')} no caixa (Gerentes: ${managers.length}, +${heatGain}% PM).`);
+      } else if (op.id === 'arrego') {
+        const rev = Math.round(rand(220, 680) * d.saleMult);
+        S.vault += rev; S.heat = Math.min(100, S.heat + 6); S.score[S.faction] += op.pts;
+        addRadio(`Arrego recolhido: +R$ ${rev.toLocaleString('pt-BR')}.`);
+      } else if (op.id === 'carga') {
+        if (Math.random() < 0.78) {
+          const rev = Math.round(rand(350, 1450) * d.saleMult);
+          const extraStock = rand(12, 26);
+          S.vault += rev; S.drugStock.po = (S.drugStock.po || 0) + extraStock; syncTotalStock(); S.score[S.faction] += op.pts;
+          addRadio(`Roubo de carga: +R$ ${rev.toLocaleString('pt-BR')} e +${extraStock} de Pó.`);
+        } else {
+          S.moral = Math.max(15, S.moral - 4);
+          addRadio(`Roubo de carga melou e a tropa recuou.`);
+        }
+      } else if (op.id === 'gatonet') {
+        const rev = Math.round(myAreas.length * 380 * d.saleMult);
+        S.vault += rev; S.score[S.faction] += op.pts;
+        addRadio(`Gatonet e Gás: +R$ ${rev.toLocaleString('pt-BR')}.`);
+      } else if (op.id === 'baile') {
+        S.moralMoradores = Math.min(100, S.moralMoradores + 10);
+        S.moral = Math.min(100, S.moral + 6);
+        S.respect = Math.min(100, S.respect + 8);
+        S.baileBoost = Math.max(S.baileBoost, 2);
+        S.score[S.faction] += op.pts;
+        const bonusVenda = Math.round(rand(450, 950) * d.saleMult);
+        S.vault += bonusVenda;
+        addRadio(`🎶 Baile em ${area} bombou! Moral moradores +10, Respeito +8 e venda rendeu +R$ ${bonusVenda}.`);
+      } else if (op.id === 'cesta') {
+        S.moralMoradores = Math.min(100, S.moralMoradores + 12);
+        S.respect = Math.min(100, S.respect + 7);
+        S.score[S.faction] += op.pts;
+        addRadio(`📦 Cestas básicas entregues em ${area}! Moral moradores +12, Respeito +7.`);
+      } else if (op.id === 'asfalto') {
+        S.moralMoradores = Math.min(100, S.moralMoradores + 16);
+        S.respect = Math.min(100, S.respect + 12);
+        S.score[S.faction] += op.pts;
+        addRadio(`🚧 Rua asfaltada em ${area}! Moral moradores +16, Respeito +12.`);
+      }
+    });
+
+    if (S.baileBoost > 0 && hadBoca) {
+      const extra = Math.round(rand(350, 700) * d.saleMult);
+      S.vault += extra;
+      addRadio(`🔥 Giro pós-baile: droga vendeu bem demais (+R$ ${extra} extra).`);
+    }
+    if (S.baileBoost > 0) S.baileBoost -= 1;
+
+    // Economia diária: caixa paga folha salarial e recebe renda passiva + bônus de liderança
+    const wageTotal = S.roster.reduce((sum, s) => sum + s.wage, 0);
+    const passive = Math.round(myAreas.length * 240 * d.saleMult) + Math.round(myAreas.length * 140 * leaderBonus);
+    S.vault += passive;
+    if (S.vault >= wageTotal) {
+      S.vault -= wageTotal;
+    } else {
+      const deficit = wageTotal - S.vault;
+      S.vault = 0;
+      const defectCount = Math.min(S.roster.length, Math.max(1, Math.ceil(deficit / 450)));
+      const rivalPool = FACTION_IDS.filter(id => id !== S.faction);
+      for (let i = 0; i < defectCount; i++) {
+        const idx = rand(0, S.roster.length - 1);
+        const gone = S.roster[idx];
+        if (gone && gone.id !== S.rightHandId) {
+          S.roster.splice(idx, 1);
+          addRadio(`🏃 ${gone.name} (${gone.role}) pulou pro ${pick(rivalPool)} por falta de caixa!`);
+        }
+      }
+    }
+    S.salary += 600;
+
+    // Defecação independente de moral
+    if (S.roster.length > 2 && Math.random() < (S.heat > 65 ? 0.22 : 0.08)) {
+      const idx = rand(0, S.roster.length - 1);
+      const member = S.roster[idx];
+      if (member && member.id !== S.rightHandId) {
+        const rivalPool = FACTION_IDS.filter(id => id !== S.faction);
+        const reason = pick(['fechou com a concorrência da pista', 'não quis segurar a pressão do batalhão', 'recebeu proposta melhor no morro vizinho', 'pediu bandeira com os rivais']);
+        S.roster.splice(idx, 1);
+        addRadio(`🔀 ${member.name} (${member.role}) pulou pro ${pick(rivalPool)} porque ${reason}.`);
+      }
+    }
+
+    // Operação policial
+    if (Math.random() < 0.22) {
+      if (bestIntel >= 70) addRadio(`OLHEIRO avisou cedo da operação policial! Nenhuma baixa de moral.`);
+      else { S.moral = Math.max(20, S.moral - 4); addRadio(`Operação policial surpresa reduziu a moral em 4%.`); }
+    }
+
+    // Contra-ataque rival
+    const activeSoldiers = byRole('soldado').filter(m => m.status !== 'FERIDO').length;
+    if (myAreas.length > 1 && Math.random() < (activeSoldiers === 0 ? 0.35 : 0.14)) {
+      const target = pick(myAreas);
+      const attacker = pick(FACTIONS);
+      if (!S.diplomacy[attacker.id]?.truceDays) {
+        if (activeSoldiers >= 2) addRadio(`⚔️ ${attacker.id} tentou invadir ${target}, mas sua tropa segurou!`);
+        else { S.control[target] = attacker.id; S.enemyGarrison[target] = rand(3, 5); addRadio(`🚨 CONTRA-ATAQUE: ${attacker.id} retomou ${target} (falta de soldado ativo)!`); }
+      }
+    }
+
+    sellBatchesTurn();
+    vapors.forEach(m => addXp(m, 15));
+    managers.forEach(m => addXp(m, 15));
+    olheiros.forEach(m => addXp(m, 15));
+    FACTION_IDS.forEach(id => { if (S.diplomacy[id].truceDays > 0) S.diplomacy[id].truceDays -= 1; });
+    if (S.market.length < 5) S.market.push(genMember([...S.roster, ...S.market].map(x => x.name)));
+
+    S.history = S.history.slice(0, 25);
+    save(); render();
+    if (pendingQueueAfterBattle.length > 0) finishBattleQueue();
+    else toast(`Dia ${S.day} concluído!`);
+  }
+
+  // ---- Ações de Tropa, Arsenal, Contatos, Mapa & Saves ----
+  function hireMember(id, viaRightHand = false) {
+    ensureState();
+    if (viaRightHand && !canRightHandHire()) { toast('Braço Direito precisa de Liderança 60+ para contratar!'); return; }
+    const idx = S.market.findIndex(s => s.id === id);
+    if (idx === -1) return;
+    const s = S.market[idx];
+    const rec = evaluateRecruitment(s, S.respect || 0, ownedAreas(S.faction).length);
+    if (!rec.allowed) { toast(rec.reason); return; }
+    if (S.vault < rec.fee) { toast('Caixa da facção sem saldo.'); return; }
+    S.vault -= rec.fee; S.roster.push(s); S.market.splice(idx, 1);
+    addRadio(`${viaRightHand ? '👑 Braço Direito contratou' : 'Contratado'} ${s.name} (${s.role.toUpperCase()}) pelo caixa.`);
+    save(); toast(`${s.name} entrou para a facção!`); render();
+  }
+
+  function setRole(id, role) {
+    const m = S.roster.find(x => x.id === id);
+    if (!m) return;
+    m.role = role; save(); render();
+  }
+
+  function setRightHand(memberId) {
+    const m = S.roster.find(x => x.id === memberId);
+    if (!m) return;
+    m.role = 'braco'; S.rightHandId = m.id;
+    addRadio(`👑 ${m.name} assumiu como Braço Direito (Liderança ${m.lideranca} • Intel ${m.intel}).`);
+    save(); render();
+  }
+
+  function assignWeapon(memberId, weaponUid) {
+    const m = S.roster.find(x => x.id === memberId);
+    if (!m) return;
+    m.weaponUid = weaponUid || null; save(); render();
+  }
+
+  function healMember(memberId) {
+    const m = S.roster.find(x => x.id === memberId);
+    if (!m || m.status !== 'FERIDO') return;
+    if (S.vault < 650) { toast('Caixa sem R$ 650 para enfermaria.'); return; }
+    S.vault -= 650; m.status = 'ATIVO'; save(); toast(`${m.name} liberado da enfermaria!`); render();
+  }
+
+  function buyWeapon(typeId) {
+    const w = weaponById(typeId);
+    const cost = Math.round(w.cost * diffObj().costMult);
+    if (S.vault < cost) { toast('Caixa insuficiente.'); return; }
+    S.vault -= cost; S.arsenal.push(createWeaponItem(typeId)); save(); toast(`${w.name} adicionada ao arsenal!`); render();
+  }
+
+  function repairWeapon(uid) {
+    const item = S.arsenal.find(w => w.uid === uid);
+    if (!item) return;
+    const w = weaponById(item.typeId);
+    const cost = Math.max(80, Math.round(w.repairBase * ((100 - item.condition) / 100 + 0.25) * diffObj().costMult));
+    if (S.vault < cost) { toast('Caixa insuficiente para reparo.'); return; }
+    S.vault -= cost; item.condition = 100; item.broken = false; save(); toast(`${w.name} reparada (100%)!`); render();
+  }
+
+  function buyDrugLot(lotId) {
+    ensureState();
+    const lot = SUPPLIER_LOTS.find(x => x.id === lotId);
+    if (!lot) return;
+    const cost = Math.round(lot.cost * diffObj().costMult);
+    if (S.vault < cost) { toast('Caixa da facção sem saldo para esse lote!'); return; }
+    S.vault -= cost;
+    const targetDrug = activeDrug || 'po';
+    S.drugStock[targetDrug] = (S.drugStock[targetDrug] || 0) + lot.qty;
+    syncTotalStock();
+    S.heat = Math.min(100, (S.heat || 0) + lot.heat);
+    addRadio(`📦 ${lot.supplier} (${lot.origin}): +${lot.qty} de ${DRUG_TYPES[targetDrug].name} (${lot.quality}) no caixa (-R$ ${cost}).`);
+    save(); render();
+  }
+
+  function toggleDrug(drugId) { S.drugEnabled[drugId] = !S.drugEnabled[drugId]; save(); render(); }
+
+  function upgradeBoca(area) {
+    if (S.control[area] !== S.faction) { toast('Essa favela não é sua.'); return; }
+    const lvl = S.bocaLevel[area] || 1;
+    const cost = Math.round(1200 * lvl * diffObj().costMult);
+    if (S.vault < cost) { toast(`Caixa sem R$ ${cost}.`); return; }
+    S.vault -= cost; S.bocaLevel[area] = lvl + 1;
+    addRadio(`Boca em ${area} evoluída para Nível ${lvl + 1}!`);
+    save(); closeSheet(); toast(`Boca em ${area} agora é Nv. ${lvl + 1}!`); render();
+  }
+
+  function assignSoldierToArea(area, delta) {
+    if (S.control[area] !== S.faction) { toast('Só dá pra alocar em favela sua.'); return; }
+    const cur = S.areaSoldiers[area] || 0;
+    if (delta > 0) {
+      const freeSoldiers = S.roster.filter(m => m.role === 'soldado' && m.status !== 'FERIDO').length;
+      const allocatedTotal = ownedAreas(S.faction).reduce((sum, a) => sum + (S.areaSoldiers[a] || 0), 0);
+      if (allocatedTotal >= freeSoldiers + 2) {
+        if (S.vault < 350) { toast('Sem soldado livre e caixa sem R$ 350 pra reforço.'); return; }
+        S.vault -= 350;
+      }
+      S.areaSoldiers[area] = cur + 1;
+      toast(`+1 soldado alocado em ${area}.`);
+    } else {
+      if (cur <= 0) return;
+      S.areaSoldiers[area] = cur - 1;
+      toast(`-1 soldado retirado de ${area}.`);
+    }
+    save(); openAreaSheet(area); render();
+  }
+
+  function contactAction(key, act) {
+    const c = S.contacts[key];
+    if (!c) return;
+    if (key === 'governo') {
+      if (act === 'alivio') { if (S.vault < 1500) { toast('Caixa sem R$ 1.500.'); return; } S.vault -= 1500; S.heat = Math.max(0, S.heat - 25); c.trust = Math.min(100, c.trust + 8); addRadio(`Contato no Governo aliviou a operação (-25 pressão).`); }
+      else if (act === 'rota') { if (S.vault < 2200) { toast('Caixa sem R$ 2.200.'); return; } S.vault -= 2200; S.drugStock.po = (S.drugStock.po || 0) + 25; syncTotalStock(); addRadio(`Rota liberada pelo Governo: +25 de Pó.`); }
+    } else if (key === 'inter') {
+      if (act === 'lote') { if (S.vault < 4500) { toast('Caixa sem R$ 4.500.'); return; } S.vault -= 4500; S.drugStock.po = (S.drugStock.po || 0) + 80; syncTotalStock(); S.heat = Math.min(100, S.heat + 12); c.trust = Math.min(100, c.trust + 10); addRadio(`Mercado Internacional entregou +80 de Pó (+12 pressão).`); }
+      else if (act === 'fuzil') { if (S.vault < 6200) { toast('Caixa sem R$ 6.200.'); return; } S.vault -= 6200; S.arsenal.push(createWeaponItem('fuzil')); addRadio(`Mercado Internacional enviou 1x Fuzil 5.56.`); }
+    } else if (key === 'matuto') {
+      if (act === 'carga') { if (S.vault < 1600) { toast('Caixa sem R$ 1.600.'); return; } S.vault -= 1600; S.drugStock.maconha = (S.drugStock.maconha || 0) + 45; syncTotalStock(); c.trust = Math.min(100, c.trust + 8); addRadio(`Matuto da Serra mandou +45 de Maconha.`); }
+    }
+    save(); render();
+  }
+
+  function diplomacyAction(fId, type) {
+    const dip = S.diplomacy[fId];
+    if (!dip) return;
+    if (type === 'truce') {
+      const fee = Math.round(1200 * diffObj().costMult);
+      if (S.vault < fee) { toast('Caixa insuficiente.'); return; }
+      S.vault -= fee; dip.truceDays = 3; dip.rel = Math.min(100, dip.rel + 12); dip.state = 'TRÉGUA (3d)';
+      addRadio(`Trégua de 3 dias assinada com ${fId}.`);
+    } else if (type === 'ally') {
+      const needed = fId === S.splitFrom ? 50 : 25;
+      if (dip.rel < needed) { toast(`Precisa de ${needed} de relação com ${fId} (atual: ${dip.rel}).`); return; }
+      dip.state = 'ALIADO'; addRadio(`Aliança fechada com ${fId}!`);
+    }
+    save(); render();
+  }
+
+  function saveSlot(slotIdx) {
+    const slots = JSON.parse(localStorage.getItem(SAVE_SLOTS_KEY) || '{}');
+    slots[slotIdx] = { savedAt: new Date().toLocaleString('pt-BR'), data: S };
+    localStorage.setItem(SAVE_SLOTS_KEY, JSON.stringify(slots));
+    toast(`Campanha salva no Slot ${slotIdx}!`); render();
+  }
+
+  function loadSlot(slotIdx) {
+    const slots = JSON.parse(localStorage.getItem(SAVE_SLOTS_KEY) || '{}');
+    if (!slots[slotIdx]) return;
+    S = slots[slotIdx].data; ensureState(); save(); toast(`Slot ${slotIdx} carregado!`); render();
+  }
+
+  function exportSaveJson() {
+    const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `visao-carioca-v14-dia-${S.day}.json`; a.click();
+    URL.revokeObjectURL(url); toast('Save JSON exportado!');
+  }
+
+  function importSaveJsonFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function() {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed || !parsed.setupDone || !parsed.faction) { toast('JSON inválido para o Visão Carioca RJ.'); return; }
+        S = parsed; ensureState(); save(); toast(`Save importado (Dia ${S.day})!`); render();
+      } catch { toast('Erro ao ler o arquivo JSON.'); }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  function openAreaSheet(area) {
+    areaPick = area;
+    const owner = fac(S.control[area]);
+    const isMine = S.control[area] === S.faction;
+    const neighbor = !isMine && hasNeighborOwned(area, S.faction);
+    const intelTxt = isMine ? `Sua favela • Boca Nv.${S.bocaLevel?.[area] || 1} • Guarnição: ${S.areaSoldiers?.[area] || 0}` : (S.scouted[area] ? `Defesa: ${S.enemyGarrison[area]} soldados • Armas até Escalão ${S.enemyWeaponTier[area]}` : 'Desconhecida (mande um Olheiro sondar!)');
+    const bocaCost = Math.round(1200 * (S.bocaLevel?.[area] || 1) * diffObj().costMult);
+
+    document.getElementById('sheetContent').innerHTML = `
+      <div class="sheet-handle"></div>
+      <div class="eyebrow">FAVELA • ${esc(owner.id)} ${neighbor ? '• VIZINHA (+PRECISÃO)' : ''}</div>
+      <h2 style="margin:4px 0">${esc(area)}</h2>
+      <div class="muted">Dono: <b style="color:${owner.c}">${esc(owner.name)}</b></div>
+      <div class="muted" style="margin-top:4px">${esc(intelTxt)}</div>
+      <div class="row-actions">
+        ${!isMine ? `
+          <button class="btn sm" data-queue="invadir" data-area="${esc(area)}">AGENDAR INVASÃO</button>
+          <button class="btn secondary sm" data-queue="sondar" data-area="${esc(area)}">MANDAR OLHEIRO</button>
+          <button class="btn ghost sm" data-queue="enfraquecer" data-area="${esc(area)}">ENFRAQUECER</button>
+        ` : `
+          <button class="btn warn sm" data-upgrade-boca="${esc(area)}">EVOLUIR BOCA Nv.${(S.bocaLevel?.[area]||1)+1} (R$ ${bocaCost})</button>
+          <button class="btn ok sm" data-queue="baile" data-area="${esc(area)}">BAILE</button>
+          <button class="btn secondary sm" data-queue="cesta" data-area="${esc(area)}">CESTA BÁSICA</button>
+          <button class="btn ghost sm" data-queue="asfalto" data-area="${esc(area)}">ASFALTAR RUA</button>
+          <button class="btn secondary sm" data-area-soldier="${esc(area)}" data-delta="1">+1 Soldado</button>
+          <button class="btn ghost sm" data-area-soldier="${esc(area)}" data-delta="-1">-1 Soldado</button>
+        `}
+        <button class="btn ghost sm" data-close-sheet="1">FECHAR</button>
+      </div>
+    `;
+    document.getElementById('sheetBackdrop').classList.add('open');
+  }
+
+  function closeSheet() { document.getElementById('sheetBackdrop').classList.remove('open'); }
+
+  // ---- Views ----
+  function renderSetup() {
+    const overlay = document.getElementById('setupOverlay');
+    if (S && S.setupDone) { overlay.classList.add('hidden'); return; }
+    overlay.classList.remove('hidden');
+    const COLORS = ['#e63b48', '#a855f7', '#06b6d4', '#f97316', '#ec4899', '#14b8a6', '#eab308', '#8b5cf6'];
+    document.getElementById('setupForm').innerHTML = `
+      <label class="eyebrow" for="cfgNick">Seu Vulgo (Líder)</label>
+      <input class="input" id="cfgNick" maxlength="20" placeholder="Ex: Cria do RJ..." value="${esc(draft.nick)}">
+      <label class="eyebrow" for="cfgFacName">Nome da Sua Facção</label>
+      <input class="input" id="cfgFacName" maxlength="28" value="${esc(draft.facName)}">
+      <label class="eyebrow" for="cfgFacSig">Sigla (até 5)</label>
+      <input class="input" id="cfgFacSig" maxlength="5" value="${esc(draft.facSig)}" style="text-transform:uppercase">
+      <div class="eyebrow">Origem do Racha</div>
+      <div class="choice-grid">${FACTIONS.map(f => `<button type="button" class="choice ${draft.splitFrom === f.id ? 'active' : ''}" data-draft-split="${f.id}"><b style="color:${f.c}">${f.id}</b><small>${esc(f.name)}</small></button>`).join('')}</div>
+      <div class="eyebrow">Favelas iniciais (máx. 2)</div>
+      <div class="choice-grid">
+        <button type="button" class="choice ${draft.startCount === 1 ? 'active' : ''}" data-draft-count="1"><b>1 Favela</b></button>
+        <button type="button" class="choice ${draft.startCount === 2 ? 'active' : ''}" data-draft-count="2"><b>2 Favelas</b></button>
+      </div>
+      <div class="eyebrow">Cor da Facção</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px">
+        ${COLORS.map(c => `<button type="button" data-draft-color="${c}" style="width:30px;height:30px;border-radius:8px;border:2px solid ${draft.facColor === c ? '#fff' : 'transparent'};background:${c}"></button>`).join('')}
+        <input type="color" id="cfgFacColor" value="${esc(draft.facColor)}" style="width:36px;height:30px;border:0;background:none;padding:0;cursor:pointer">
+      </div>
+      <div class="eyebrow">Dificuldade</div>
+      <div class="choice-grid">${Object.entries(DIFFS).map(([k, d]) => `<button type="button" class="choice ${draft.diff === k ? 'active' : ''}" data-draft-diff="${k}"><b>${esc(d.label)}</b><small>Caixa: R$ ${d.vault}</small></button>`).join('')}</div>
+      <button type="button" class="btn" style="width:100%" data-action="createGame">FUNDAR FACÇÃO & ENTRAR COMO LÍDER</button>
+    `;
+  }
+
+  function viewHome() {
+    ensureState();
+    const f = fac(S.faction);
+    const tutBanner = !S.tutorialDone ? `
+      <div class="card" style="border-color:#4b355e;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <b>📘 Novo por aqui? Faça o tutorial rápido</b>
+            <div class="muted">"Se for burro igual o Piu, veja o tutorial, se for chato igual o Marcos, jogue sem ver o tutorial" kkk</div>
+          </div>
+          <div class="row-actions" style="margin-top:0">
+            <button class="btn sm" data-nav="tutorial">Abrir Tutorial</button>
+            <button class="btn ghost sm" data-tut-dismiss="1">Dispensar</button>
+          </div>
+        </div>
+      </div>
+    ` : '';
+
+    const dilemmasHtml = S.pendingDilemmas.length ? `
+      <div class="section"><b>⚡ Dilemas da Rua (${S.pendingDilemmas.length})</b></div>
+      <div class="list">
+        ${S.pendingDilemmas.map(d => `
+          <div class="dilemma-banner">
+            <div class="eyebrow">${esc(d.kind)}</div>
+            <b style="font-size:14px">${esc(d.title)}</b>
+            <div class="muted" style="margin:4px 0 9px">${esc(d.desc)}</div>
+            <div class="row-actions">
+              ${d.options.map(o => `<button class="btn secondary sm" data-dilemma="${d.id}" data-opt="${o.id}">${esc(o.label)} <span class="muted">(${esc(o.sub)})</span></button>`).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    return `
+      ${tutBanner}
+      ${dilemmasHtml}
+      <section class="hero">
+        <div class="eyebrow" style="color:${f.c}">${esc(S.nick)} • ${esc(S.rankName)} • ${esc(f.name)}</div>
+        <h2>Dia ${S.day} no Rio</h2>
+        <p>Soldados: <b>${byRole('soldado').length}</b> • Vapores: <b>${byRole('vapor').length}</b> • Gerentes: <b>${getManagers().length}</b> • Olheiros: <b>${byRole('olheiro').length}</b></p>
+        <div class="row-actions">
+          <button class="btn" data-action="advance">AVANÇAR DIA (${S.plannedOps.length})</button>
+          <button class="btn secondary" data-nav="ops">AGENDAR AÇÕES</button>
+        </div>
+      </section>
+
+      <div class="stats">
+        <div class="stat"><strong>R$ ${S.salary.toLocaleString('pt-BR')}</strong><small>SEU SALÁRIO</small></div>
+        <div class="stat"><strong>R$ ${S.vault.toLocaleString('pt-BR')}</strong><small>CAIXA DA FACÇÃO</small></div>
+        <div class="stat"><strong>${S.respect}%</strong><small>RESPEITO GERAL</small></div>
+        <div class="stat"><strong>${S.arsenal.filter(w=>!w.broken).length}/${S.arsenal.length}</strong><small>ARMAS BOAS</small></div>
+      </div>
+
+      <div class="stats" style="margin-top:8px">
+        <div class="stat"><strong>${S.moral}%</strong><small>MORAL TROPA</small></div>
+        <div class="stat"><strong>${S.moralMoradores}%</strong><small>MORAL MORADORES</small></div>
+        <div class="stat"><strong>${S.stock} un</strong><small>ESTOQUE BOCA</small></div>
+        <div class="stat"><strong>${S.heat}% / ${S.baileBoost>0?'🔥':'—'}</strong><small>PRESSÃO PM / BAILE</small></div>
+      </div>
+
+      ${S.plannedOps.length ? `
+        <div class="section"><b>Fila para o próximo dia</b></div>
+        <div class="card">
+          ${S.plannedOps.map(p => {
+            const op = OPS.find(o => o.id === p.opId);
+            return `<div class="line"><div><b>${esc(op ? op.name : p.opId)}</b><small>${esc(p.area)} • R$ ${p.cost}</small></div><button class="btn ghost sm" data-cancel-op="${p.id}">Cancelar</button></div>`;
+          }).join('')}
+        </div>
+      ` : ''}
+
+      <div class="section"><b>Rádio da Pista</b></div>
+      <div class="radio-box">${S.radio.slice(0, 6).map(r => `<div class="radio-item">${esc(r)}</div>`).join('')}</div>
+    `;
+  }
+
+  function viewOps() {
+    const d = diffObj();
+    const filtered = OPS.filter(o => o.cat === opsCat);
+    return `
+      <div class="eyebrow">AÇÕES SEPARADAS POR FRENTE</div>
+      <h1 class="h">Operações</h1>
+      <p class="muted">Alvo atual: <b>${esc(areaPick)}</b> (<button class="btn ghost sm" data-nav="map">trocar no mapa</button>)</p>
+      <div class="cat-tabs">${OP_CATS.map(c => `<button class="cat-tab ${opsCat === c.id ? 'active' : ''}" data-op-cat="${c.id}">${c.label}</button>`).join('')}</div>
+      <div class="list">
+        ${filtered.map(o => {
+          const cost = Math.round(o.baseCost * d.costMult);
+          return `<div class="card">
+            <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(o.name)}</b><span class="tag">R$ ${cost}</span></div>
+            <div class="muted" style="margin:4px 0 8px">${esc(o.desc)}</div>
+            <div class="row-actions">
+              <button class="btn sm" data-queue="${o.id}" data-area="${esc(areaPick)}" data-pay="vault">AGENDAR (CAIXA)</button>
+              <button class="btn secondary sm" data-queue="${o.id}" data-area="${esc(areaPick)}" data-pay="salary">USAR SALÁRIO</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderSvgMap() {
+    const shapes = AREAS.map(a => {
+      const [x, y, w, h] = AREA_COORDS[a];
+      const owner = fac(S.control[a]);
+      const dimmed = mapFilter !== 'ALL' && S.control[a] !== mapFilter;
+      const selected = areaPick === a;
+      return `<g class="region-shape" data-area="${esc(a)}" opacity="${dimmed ? '0.18' : '0.92'}">
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${owner.c}" fill-opacity="0.58" stroke="${selected ? '#ffffff' : owner.c}" stroke-width="${selected ? '2.2' : '1.1'}" />
+        <text x="${x + w / 2}" y="${y + h / 2 + 2.8}" text-anchor="middle" fill="#ffffff" font-size="6.4" font-weight="900">${esc(owner.id === 'MIL' ? '5M' : owner.id)}</text>
+      </g>`;
+    }).join('');
+    return `
+      <div class="map-stage">
+        <svg viewBox="0 0 420 290" role="img" aria-label="Mapa das favelas do Rio de Janeiro">
+          <rect width="420" height="290" fill="#08121d" />
+          <path d="M22 186 L62 152 L114 128 L168 106 L228 74 L288 64 L328 84 L366 112 L386 146 L360 174 L322 162 L306 188 L266 182 L244 214 L218 242 L176 248 L128 246 L72 244 L28 228 Z" fill="#142333" stroke="#2c4763" stroke-width="1.5" />
+          <path d="M312 122 L348 112 L374 134 L354 162 L320 152 Z" fill="#192c40" stroke="#355576" stroke-width="1.1" />
+          ${shapes}
+          <text x="260" y="54" fill="#6f87a6" font-size="9" font-weight="800">ZONA NORTE</text>
+          <text x="82" y="140" fill="#6f87a6" font-size="9" font-weight="800">ZONA OESTE</text>
+          <text x="215" y="198" fill="#6f87a6" font-size="8" font-weight="800">CENTRO</text>
+          <text x="165" y="262" fill="#6f87a6" font-size="9" font-weight="800">ZONA SUL</text>
+        </svg>
+        <div class="map-legend">${allFactions().map(f => `<span class="legend-item"><i class="legend-dot" style="background:${f.c}"></i>${esc(f.id === 'MIL' ? '5M' : f.id)}</span>`).join('')}</div>
+      </div>
+    `;
+  }
+
+  function viewMap() {
+    const q = mapSearch.trim().toLowerCase();
+    const list = AREAS.filter(a => (mapFilter === 'ALL' || S.control[a] === mapFilter) && (!q || a.toLowerCase().includes(q)));
+    return `
+      <div class="eyebrow">MAPA RJ • SÓ FAVELAS</div>
+      <h1 class="h">Favelas do Rio</h1>
+      ${renderSvgMap()}
+      <input class="input" id="mapSearchInput" type="search" placeholder="Buscar favela..." value="${esc(mapSearch)}">
+      <div class="chips">
+        <button class="chip ${mapFilter === 'ALL' ? 'active' : ''}" data-filter="ALL">Todas (${AREAS.length})</button>
+        ${allFactions().map(f => `<button class="chip ${mapFilter === f.id ? 'active' : ''}" data-filter="${f.id}">${esc(f.id)} (${ownedAreas(f.id).length})</button>`).join('')}
+      </div>
+      <div class="list">
+        ${list.map(a => {
+          const owner = fac(S.control[a]);
+          const isMine = owner.id === S.faction;
+          const intel = isMine ? `Sua área • Boca Nv.${S.bocaLevel?.[a]||1} • ${S.areaSoldiers?.[a]||0} sold.` : (S.scouted[a] ? `${S.enemyGarrison[a]} inimigos` : 'Não sondada');
+          return `<button class="faction" style="--c:${owner.c}" data-area="${esc(a)}"><div class="sig">${esc(owner.id)}</div><div class="grow"><b>${esc(a)}</b><small>${esc(intel)}</small></div><span style="color:var(--muted)">›</span></button>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function renderMemberCard(s, isMarket) {
+    const isWounded = s.status === 'FERIDO';
+    const isRightHand = !isMarket && s.id === S.rightHandId;
+    const workingWeapons = S.arsenal.filter(w => !w.broken);
+    return `
+      <div class="soldier-card" style="${isRightHand ? 'border-color:#f59e0b' : (isWounded ? 'border-color:#75561e;opacity:.92' : '')}">
+        <div class="soldier-avatar">${soldierSvg(s)}</div>
+        <div class="grow">
+          ${(() => { const r = getSoldierRarity(s); const rec = evaluateRecruitment(s, S.respect || 0, ownedAreas(S.faction).length); return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <b>${esc(s.name)} ${isRightHand ? '👑' : ''} <small class="muted">Nv.${s.lvl || 1} • R$${s.wage}/d</small></b>
+            <span class="tag ${r.tagClass}">${esc(r.badge)} • ${esc(r.tier)}</span>
+            <span class="tag ${isWounded ? 'warn' : (s.role==='soldado'?'':'ok')}">${isWounded ? 'FERIDO' : s.role.toUpperCase()}</span>
+          </div>
+          ${isMarket ? `<div class="muted" style="margin-top:3px">${esc(rec.reason)}</div>` : ''}
+          `; })()}
+          <div class="attr-grid" style="grid-template-columns:repeat(5,1fr)">
+            <div class="attr"><b>${s.combate}</b>COMB</div>
+            <div class="attr"><b>${s.venda}</b>VEND</div>
+            <div class="attr"><b>${s.intel}</b>INT</div>
+            <div class="attr"><b>${s.lideranca || 60}</b>LID</div>
+            <div class="attr"><b>${s.xp || 0}%</b>XP</div>
+          </div>
+          ${isMarket ? `
+            ${(() => { const rec = evaluateRecruitment(s, S.respect || 0, ownedAreas(S.faction).length); return `
+            <div class="row-actions" style="margin-top:7px">
+              <button class="btn sm" data-hire="${s.id}" ${(!rec.allowed || S.vault < rec.fee) ? 'disabled' : ''}>${rec.allowed ? `CAIXA • R$ ${rec.fee}` : `BLOQ (RES ${getSoldierRarity(s).minRespect})`}</button>
+              <button class="btn warn sm" data-hire-rh="${s.id}" ${(!rec.allowed || !canRightHandHire() || S.vault < rec.fee) ? 'disabled' : ''}>👑 BRAÇO CONTRATA</button>
+            </div>`; })()}
+          ` : `
+            <div class="row-actions" style="margin-top:6px">
+              <button class="role-btn ${s.role==='soldado'?'active-soldado':''}" data-set-role="${s.id}" data-role="soldado">Soldado</button>
+              <button class="role-btn ${s.role==='vapor'?'active-vapor':''}" data-set-role="${s.id}" data-role="vapor">Vapor</button>
+              <button class="role-btn ${s.role==='gerente'?'active-olheiro':''}" data-set-role="${s.id}" data-role="gerente">Gerente</button>
+              <button class="role-btn ${s.role==='olheiro'?'active-olheiro':''}" data-set-role="${s.id}" data-role="olheiro">Olheiro</button>
+              <button class="btn secondary sm" data-open-dlg="${s.id}">💬 Conversar</button>
+              <button class="btn warn sm" data-set-right-hand="${s.id}">👑 Braço Direito</button>
+              ${isWounded ? `<button class="btn warn sm" data-heal="${s.id}">Curar (R$ 650)</button>` : ''}
+            </div>
+            <select class="slot-select" data-assign-weapon="${s.id}">
+              <option value="">Arma automática (melhor disponível)</option>
+              ${workingWeapons.map(w => `<option value="${w.uid}" ${s.weaponUid === w.uid ? 'selected' : ''}>${weaponVisual(w.typeId).icon} ${esc(weaponById(w.typeId).name)} (${w.condition}%)</option>`).join('')}
+            </select>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  function viewTroops() {
+    ensureState();
+    const rh = getRightHand();
+    const headerBox = `
+      <div class="card" style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+          <div><b>👑 Braço Direito:</b> ${rh ? `${esc(rh.name)} (Lid ${rh.lideranca} • Int ${rh.intel})` : 'Nenhum'}</div>
+          <span class="tag ${canRightHandHire() ? 'ok' : 'warn'}">${canRightHandHire() ? 'PODE CONTRATAR' : 'LID < 60'}</span>
+        </div>
+        <div class="row-actions" style="margin-top:8px">
+          <button class="chip ${troopsTab==='ROSTER'?'active':''}" data-troops-tab="ROSTER">Hierarquia (${S.roster.length})</button>
+          <button class="chip ${troopsTab==='MARKET'?'active':''}" data-troops-tab="MARKET">Mercado & Matuto</button>
+          <button class="chip ${troopsTab==='ARSENAL'?'active':''}" data-troops-tab="ARSENAL">Arsenal (${S.arsenal.length})</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:10px">
+        <b>💊 Boca Diversificada (Gerentes: ${getManagers().length})</b>
+        <div class="row-actions" style="margin-top:6px">
+          ${['po','maconha','craque'].map(k => `<button class="btn ${S.drugEnabled[k]?'ok':'ghost'} sm" data-toggle-drug="${k}">${DRUG_TYPES[k].name}: ${S.drugStock[k]||0} (${S.drugEnabled[k]?'ON':'OFF'})</button>`).join('')}
+        </div>
+      </div>
+    `;
+    if (troopsTab === 'ROSTER') return `<div class="eyebrow">HIERARQUIA • CAIXA PAGA TUDO</div><h1 class="h">Tropa</h1>` + headerBox + `<div class="list">${S.roster.map(s => renderMemberCard(s, false)).join('')}</div>`;
+    if (troopsTab === 'MARKET') {
+      return `
+        <div class="eyebrow">CONTRATAÇÃO & FORNECEDORES</div><h1 class="h">Mercado & Matuto</h1>` + headerBox + `
+        <div class="section"><b>Recrutar Membros</b></div>
+        <div class="list">${S.market.map(s => renderMemberCard(s, true)).join('')}</div>
+        <div class="section"><b>Comprar Droga (Pó / Maconha / Craque)</b></div>
+        <div class="row-actions" style="margin-bottom:8px">${['po','maconha','craque'].map(k => `<button class="chip ${activeDrug===k?'active':''}" data-pick-drug="${k}">Destino: ${DRUG_TYPES[k].name}</button>`).join('')}</div>
+        <div class="card" style="margin-bottom:10px">
+          <b>⚖️ Atacado por Pureza (Respeito: ${S.respect}% • Lotes ativos: ${(S.batches||[]).length})</b>
+          <div class="row-actions" style="margin-top:6px">
+            <button class="btn secondary sm" data-wh="erva" data-qty="20" data-pur="baixa">Erva Baixa (20)</button>
+            <button class="btn secondary sm" data-wh="pedra" data-qty="20" data-pur="padrao">Pedra Padrão (20)</button>
+            <button class="btn ok sm" data-wh="po" data-qty="25" data-pur="alta">Pó Alta (25)</button>
+          </div>
+        </div>
+        <div class="list">
+          ${SUPPLIER_LOTS.map(lot => {
+            const cost = Math.round(lot.cost * diffObj().costMult);
+            return `<div class="card">
+              <div style="display:flex;justify-content:space-between"><b>${esc(lot.name)}</b><span class="tag">R$ ${cost}</span></div>
+              <div class="muted">${esc(lot.supplier)} • ${esc(lot.origin)} • ${lot.qty} un • PM +${lot.heat}%</div>
+              <div class="muted">${esc(lot.note)}</div>
+              <div class="row-actions"><button class="btn sm" data-buy-lot="${lot.id}">COMPRAR LOTE (CAIXA)</button></div>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+    return `
+      <div class="eyebrow">ARMAS PERSONALIZADAS</div><h1 class="h">Arsenal</h1>` + headerBox + `
+      <div class="section"><b>Comprar Armas (por escalão)</b></div>
+      <div class="card"><div class="row-actions">${WEAPON_CATALOG.map(w => {
+        const c = Math.round(w.cost * diffObj().costMult);
+        return `<button class="btn secondary sm" data-buy-weapon="${w.id}" ${S.vault < c ? 'disabled' : ''}>${weaponVisual(w.id).icon} T${w.tier} ${esc(w.name)} • R$ ${c}</button>`;
+      }).join('')}</div></div>
+      <div class="section"><b>Seu Arsenal & Reparo (${S.arsenal.length})</b></div>
+      <div class="list">
+        ${S.arsenal.map(item => {
+          const w = weaponById(item.typeId);
+          const vis = weaponVisual(item.typeId);
+          const cls = item.broken || item.condition < 30 ? 'cond-bad' : (item.condition < 65 ? 'cond-warn' : 'cond-ok');
+          const repairCost = Math.max(80, Math.round(w.repairBase * ((100 - item.condition) / 100 + 0.25) * diffObj().costMult));
+          return `<div class="weapon-card ${cls}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div style="display:flex;align-items:center;gap:8px">${vis.svg}<b>${esc(w.name)} <small class="muted">(Esc.${w.tier} • Dano ${w.dmg})</small></b></div>
+              <span class="tag ${item.broken?'':'ok'}">${item.broken ? 'QUEBRADA' : item.condition + '%'}</span>
+            </div>
+            <div class="bar"><i style="width:${item.condition}%"></i></div>
+            ${item.condition < 100 ? `<div class="row-actions"><button class="btn warn sm" data-repair="${item.uid}" ${S.vault < repairCost ? 'disabled' : ''}>REPARAR • R$ ${repairCost}</button></div>` : ''}
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function viewContacts() {
+    ensureState();
+    const c = S.contacts;
+    return `
+      <div class="eyebrow">REDE DE LIGAÇÃO</div><h1 class="h">Contatos</h1>
+      <div class="list">
+        <div class="contact-card">
+          <div style="display:flex;justify-content:space-between"><b>${esc(c.governo.name)}</b><span class="badge-pill">Confiança ${c.governo.trust}%</span></div>
+          <div class="muted" style="margin:4px 0 8px">${esc(c.governo.role)}</div>
+          <div class="row-actions">
+            <button class="btn warn sm" data-contact="governo" data-cact="alivio">Aliviar Operação • R$ 1.500</button>
+            <button class="btn secondary sm" data-contact="governo" data-cact="rota">Liberar Rota (+25 Pó) • R$ 2.200</button>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div style="display:flex;justify-content:space-between"><b>${esc(c.inter.name)}</b><span class="badge-pill">Confiança ${c.inter.trust}%</span></div>
+          <div class="muted" style="margin:4px 0 8px">${esc(c.inter.role)}</div>
+          <div class="row-actions">
+            <button class="btn sm" data-contact="inter" data-cact="lote">Lote Puro (+80 Pó) • R$ 4.500</button>
+            <button class="btn secondary sm" data-contact="inter" data-cact="fuzil">Encomendar Fuzil 5.56 • R$ 6.200</button>
+          </div>
+        </div>
+        <div class="contact-card">
+          <div style="display:flex;justify-content:space-between"><b>${esc(c.matuto.name)}</b><span class="badge-pill">Confiança ${c.matuto.trust}%</span></div>
+          <div class="muted" style="margin:4px 0 8px">${esc(c.matuto.role)}</div>
+          <div class="row-actions"><button class="btn ok sm" data-contact="matuto" data-cact="carga">Puxar Carga (+45 Maconha) • R$ 1.600</button></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function viewSeason() {
+    const rankList = [...allFactions()].sort((a, b) => (S.score[b.id] || 0) - (S.score[a.id] || 0));
+    return `
+      <div class="eyebrow">TEMPORADA • DIA ${S.day}</div><h1 class="h">Ranking</h1>
+      <div class="card">${rankList.map((f, i) => `<div class="line"><b>#${i + 1} <span style="color:${f.c}">${esc(f.id)}</span></b><b>${S.score[f.id] || 0} pts (${ownedAreas(f.id).length} favelas)</b></div>`).join('')}</div>
+      <div class="section"><b>Histórico</b></div>
+      <div class="card">${S.history.length ? S.history.map(h => `<div class="line"><div><b>${esc(h.op)} • ${esc(h.area)}</b><small>Dia ${h.day} — ${esc(h.note)}</small></div><b>+${h.pts}</b></div>`).join('') : '<div class="empty">Sem operações ainda.</div>'}</div>
+    `;
+  }
+
+  function viewProfile() {
+    const slots = JSON.parse(localStorage.getItem(SAVE_SLOTS_KEY) || '{}');
+    return `
+      <div class="eyebrow">PERFIL & DIPLOMACIA</div><h1 class="h">${esc(S.nick)}</h1>
+      <div class="card">
+        <div class="muted">Facção: <b style="color:${S.customFaction.c}">${esc(S.customFaction.name)} (${esc(S.customFaction.id)})</b></div>
+        <div class="muted">Cargo: <b>${esc(S.rankName)}</b> • Racha da <b>${esc(S.splitFrom)}</b></div>
+      </div>
+      <div class="section"><b>Saves & Backup</b></div>
+      <div class="card">
+        <div class="row-actions">
+          <button class="btn sm" data-save-slot="1">Salvar Slot 1</button>
+          <button class="btn sm" data-save-slot="2">Salvar Slot 2</button>
+          <button class="btn secondary sm" data-export-json="1">Exportar JSON</button>
+          <label class="btn ok sm" style="cursor:pointer;margin:0">Importar JSON<input type="file" id="importJsonInput" accept="application/json,.json" style="display:none"></label>
+        </div>
+        <div class="row-actions">${[1,2].map(k => slots[k] ? `<button class="btn ghost sm" data-load-slot="${k}">Carregar Slot ${k} (${esc(slots[k].savedAt)})</button>` : `<span class="muted">Slot ${k} vazio</span>`).join('')}</div>
+      </div>
+      <div class="section"><b>Alianças e Tréguas</b></div>
+      <div class="list">
+        ${FACTIONS.map(f => {
+          const dip = S.diplomacy[f.id];
+          return `<div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center"><b style="color:${f.c}">${esc(f.name)}</b><span class="tag ${dip.truceDays > 0 ? 'warn' : ''}">${esc(dip.state)}</span></div>
+            <div class="muted">Relação: <b>${dip.rel}</b></div>
+            <div class="row-actions">
+              <button class="btn secondary sm" data-dip="${f.id}" data-type="truce">TRÉGUA 3 DIAS</button>
+              <button class="btn ghost sm" data-dip="${f.id}" data-type="ally">PEDIR ALIANÇA</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="section"><b>Reiniciar</b></div>
+      <button class="btn danger sm" data-action="reset">APAGAR E COMEÇAR NOVO RACHA</button>
+    `;
+  }
+
+  function viewLogin() {
+    ensureState();
+    const acc = S.account;
+    const st = TUTORIAL_STEPS[tutorialStep] || TUTORIAL_STEPS[0];
+    return `
+      <div class="eyebrow">ACESSO & CONTA LOCAL</div><h1 class="h">Login do Comando</h1>
+      <div class="login-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div><b>${acc.loggedIn ? 'Sessão Ativa' : 'Modo Visitante / Deslogado'}</b><div class="muted">Vulgo atual: <b style="color:#fff">${esc(S.nick)}</b> • Facção: <b>${esc(S.faction)}</b></div></div>
+          <span class="${acc.loggedIn ? 'pill-ok' : 'tag'}">${acc.loggedIn ? 'LOGADO' : 'OFFLINE'}</span>
+        </div>
+        <label class="eyebrow" style="margin-top:12px" for="loginUser">Vulgo / Usuário</label>
+        <input class="input" id="loginUser" maxlength="20" value="${esc(acc.handle || S.nick)}">
+        <label class="eyebrow" for="loginPin">PIN de Acesso (opcional, 4-6 dígitos)</label>
+        <input class="input" id="loginPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+        <div class="row-actions">
+          <button class="btn ok" data-login-action="enter">ENTRAR NO COMANDO</button>
+          ${acc.loggedIn ? `<button class="btn ghost" data-login-action="logout">SAIR</button>` : ''}
+        </div>
+        ${acc.lastLogin ? `<div class="muted" style="margin-top:8px">Último login: ${esc(acc.lastLogin)}</div>` : ''}
+      </div>
+      <div class="section"><b>Guia Rápido (Tutorial)</b><span class="tag info">${tutorialStep + 1}/${TUTORIAL_STEPS.length}</span></div>
+      <div class="tutorial-step">
+        <div class="step-num">${esc(st.num)}</div>
+        <b style="display:block;font-size:15px">${esc(st.title)}</b>
+        <div class="muted" style="margin:5px 0 10px">${esc(st.body)}</div>
+        <div class="row-actions">
+          <button class="btn secondary sm" data-tut-prev="1" ${tutorialStep === 0 ? 'disabled' : ''}>‹ Anterior</button>
+          <button class="btn sm" data-tut-next="1">${tutorialStep < TUTORIAL_STEPS.length - 1 ? 'Próximo ›' : 'Concluir Tutorial'}</button>
+          <button class="btn ghost sm" data-nav="${st.nav}">${esc(st.cta)}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function viewTutorial() {
+    return `
+      <div class="card" style="border-color:#e63b48;margin-bottom:12px">
+        <b style="color:#ff8e96">Aviso da Pista:</b>
+        <div style="margin-top:4px;font-size:13px">"Se for burro igual o Piu, veja o tutorial, se for chato igual o Marcos, jogue sem ver o tutorial" kkk</div>
+      </div>
+      <div class="eyebrow">COMO JOGAR • v14</div><h1 class="h">Tutorial</h1>
+      <div class="list">
+        ${TUTORIAL_STEPS.map((st, idx) => `
+          <div class="tutorial-step" style="${idx === tutorialStep ? 'border-color:#e63b48' : ''}">
+            <div class="step-num">${esc(st.num)}</div>
+            <b style="display:block;font-size:14px">${esc(st.title)}</b>
+            <div class="muted" style="margin:4px 0 8px">${esc(st.body)}</div>
+            <button class="btn ghost sm" data-nav="${st.nav}">${esc(st.cta)}</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function initTabs() {
+    document.getElementById('tabs').innerHTML = `
+      <button data-nav="home">${ICONS.home}<span>INÍCIO</span></button>
+      <button data-nav="ops">${ICONS.ops}<span>AÇÕES</span></button>
+      <button data-nav="contacts">${ICONS.ops}<span>CONTATOS</span></button>
+      <button data-nav="map">${ICONS.map}<span>MAPA</span></button>
+      <button data-nav="troops">${ICONS.troops}<span>TROPAS</span></button>
+      <button data-nav="login">${ICONS.user}<span>LOGIN</span></button>
+    `;
+    document.getElementById('profileBtn').innerHTML = ICONS.user;
+  }
+
+  function render() {
+    renderSetup();
+    if (!S || !S.setupDone) return;
+    ensureState();
+    const views = { home: viewHome, ops: viewOps, contacts: viewContacts, map: viewMap, troops: viewTroops, season: viewSeason, profile: viewProfile, login: viewLogin, tutorial: viewTutorial };
+    document.getElementById('app').innerHTML = (views[page] || viewHome)();
+    document.getElementById('headerSub').textContent = `${S.nick} • ${S.rankName} • ${S.faction}`;
+    document.getElementById('diffBadge').textContent = diffObj().label.toUpperCase();
+    document.getElementById('profileBtn').classList.toggle('active', page === 'profile');
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.nav === page));
+
+    const search = document.getElementById('mapSearchInput');
+    if (search) {
+      search.addEventListener('input', e => {
+        mapSearch = e.target.value; render();
+        const next = document.getElementById('mapSearchInput');
+        if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+      });
+    }
+  }
+
+  document.addEventListener('change', e => {
+    const sel = e.target.closest('[data-assign-weapon]');
+    if (sel) return assignWeapon(sel.dataset.assignWeapon, sel.value);
+    const inp = e.target.closest('#importJsonInput');
+    if (inp && inp.files && inp.files[0]) { importSaveJsonFile(inp.files[0]); inp.value = ''; }
+  });
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest('button, [data-close-sheet], [data-close-battle], [data-area]');
+    if (!el) { if (e.target.id === 'sheetBackdrop') closeSheet(); return; }
+    if (el.dataset.closeSheet) return closeSheet();
+    if (el.dataset.battleStep) return stepBattle();
+    if (el.dataset.battleAuto) {
+      if (battleAutoTimer) { clearInterval(battleAutoTimer); battleAutoTimer = null; }
+      else battleAutoTimer = setInterval(stepBattle, 650);
+      return renderBattleModal();
+    }
+    if (el.dataset.closeBattle) return finishBattleQueue();
+    if (el.dataset.stance) { battleStance = el.dataset.stance; return renderBattleModal(); }
+    if (el.dataset.draftSplit) { draft.splitFrom = el.dataset.draftSplit; return renderSetup(); }
+    if (el.dataset.draftCount) { draft.startCount = Number(el.dataset.draftCount); return renderSetup(); }
+    if (el.dataset.draftColor) { draft.facColor = el.dataset.draftColor; return renderSetup(); }
+    if (el.dataset.draftDiff) { draft.diff = el.dataset.draftDiff; return renderSetup(); }
+    if (el.dataset.nav) { page = el.dataset.nav; closeSheet(); return render(); }
+    if (el.dataset.filter) { mapFilter = el.dataset.filter; return render(); }
+    if (el.dataset.opCat) { opsCat = el.dataset.opCat; return render(); }
+    if (el.dataset.troopsTab) { troopsTab = el.dataset.troopsTab; return render(); }
+    if (el.dataset.pickDrug) { activeDrug = el.dataset.pickDrug; return render(); }
+    if (el.dataset.toggleDrug) return toggleDrug(el.dataset.toggleDrug);
+    if (el.dataset.buyLot) return buyDrugLot(el.dataset.buyLot);
+    if (el.dataset.openDlg) return openMemberSheet(el.dataset.openDlg);
+    if (el.dataset.dlgMember) return applyDialogueChoice(el.dataset.dlgMember, el.dataset.dlgChoice);
+    if (el.dataset.wh) return buyWholesaleBatch(el.dataset.wh, Number(el.dataset.qty || 20), el.dataset.pur || 'padrao');
+    if (el.dataset.upgradeBoca) return upgradeBoca(el.dataset.upgradeBoca);
+    if (el.dataset.areaSoldier) return assignSoldierToArea(el.dataset.areaSoldier, Number(el.dataset.delta));
+    if (el.dataset.area && !el.dataset.queue) return openAreaSheet(el.dataset.area);
+    if (el.dataset.queue) return queueOp(el.dataset.queue, el.dataset.area || areaPick, el.dataset.pay || 'vault');
+    if (el.dataset.cancelOp) return cancelPlannedOp(el.dataset.cancelOp);
+    if (el.dataset.hire) return hireMember(el.dataset.hire, false);
+    if (el.dataset.hireRh) return hireMember(el.dataset.hireRh, true);
+    if (el.dataset.setRole) return setRole(el.dataset.setRole, el.dataset.role);
+    if (el.dataset.setRightHand) return setRightHand(el.dataset.setRightHand);
+    if (el.dataset.heal) return healMember(el.dataset.heal);
+    if (el.dataset.buyWeapon) return buyWeapon(el.dataset.buyWeapon);
+    if (el.dataset.repair) return repairWeapon(el.dataset.repair);
+    if (el.dataset.dip) return diplomacyAction(el.dataset.dip, el.dataset.type);
+    if (el.dataset.dilemma) return resolveDilemma(el.dataset.dilemma, el.dataset.opt);
+    if (el.dataset.contact) return contactAction(el.dataset.contact, el.dataset.cact);
+    if (el.dataset.saveSlot) return saveSlot(el.dataset.saveSlot);
+    if (el.dataset.loadSlot) return loadSlot(el.dataset.loadSlot);
+    if (el.dataset.exportJson) return exportSaveJson();
+
+    if (el.dataset.loginAction === 'enter') {
+      const u = (document.getElementById('loginUser')?.value || '').trim().slice(0, 20) || S.nick;
+      const pin = (document.getElementById('loginPin')?.value || '').trim();
+      let prev = null; try { prev = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch {}
+      if (prev && prev.pin && pin && pin !== prev.pin) { toast('PIN incorreto para esse comando.'); return; }
+      S.nick = u;
+      S.account = { loggedIn: true, handle: u, pin: pin || (prev ? prev.pin : ''), pinSet: Boolean(pin || (prev && prev.pin)), lastLogin: new Date().toLocaleString('pt-BR'), sessionMode: 'LOCAL' };
+      try { localStorage.setItem(AUTH_KEY, JSON.stringify(S.account)); } catch {}
+      save(); toast(`Bem-vindo, ${u}!`); return render();
+    }
+    if (el.dataset.loginAction === 'logout') { S.account.loggedIn = false; save(); toast('Sessão encerrada.'); return render(); }
+    if (el.dataset.tutPrev) { tutorialStep = Math.max(0, tutorialStep - 1); return render(); }
+    if (el.dataset.tutNext) {
+      if (tutorialStep < TUTORIAL_STEPS.length - 1) tutorialStep += 1;
+      else { S.tutorialDone = true; save(); toast('Tutorial concluído!'); }
+      return render();
+    }
+    if (el.dataset.tutDismiss) { S.tutorialDone = true; save(); return render(); }
+
+    const act = el.dataset.action;
+    if (act === 'createGame') {
+      draft.nick = document.getElementById('cfgNick')?.value || draft.nick;
+      draft.facName = document.getElementById('cfgFacName')?.value || draft.facName;
+      draft.facSig = document.getElementById('cfgFacSig')?.value || draft.facSig;
+      draft.facColor = document.getElementById('cfgFacColor')?.value || draft.facColor;
+      S = createGame(draft); save(); render(); toast(`Facção ${S.customFaction.id} fundada!`);
+    }
+    if (act === 'advance') resolveDay();
+    if (act === 'reset') {
+      if (confirm('Apagar campanha e começar um novo racha?')) {
+        localStorage.removeItem(STORAGE_KEY); S = null; renderSetup();
+      }
+    }
+  });
+
+  // Manifest standalone
+  try {
+    const manifest = { name: 'Visão Carioca RJ', short_name: 'VC RJ', start_url: '.', display: 'standalone', background_color: '#09090c', theme_color: '#e63b48' };
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+    document.head.appendChild(link);
+  } catch {}
+
+  initTabs();
+  render();
+})();
+</script>
+</body>
+</html>
